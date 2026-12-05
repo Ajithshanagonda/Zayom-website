@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Login &amp; Workspace | ZAYOM (zayom.in)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar-mount"></div>
+
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
+    <!-- Unified Auth Gate (Student Login / Sign Up OR Direct Admin Login — No Separate Admin URL Needed) -->
+    <div id="auth-section" class="max-w-md mx-auto glass-panel rounded-3xl p-8 hidden">
+      <div class="text-center mb-6">
+        <span class="text-xs font-bold tracking-[0.2em] text-amber-400 uppercase">ZAYOM.IN • LEARN. INNOVATE. EVOLVE.</span>
+        <h1 class="font-display font-extrabold text-2xl text-white mt-1">Unified Portal Sign In</h1>
+        <p class="text-xs text-slate-400 mt-1">Choose Student or Admin access below.</p>
+      </div>
+
+      <!-- Role Switcher (Student vs Admin right inside the same login box) -->
+      <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-950 border border-white/10 mb-5">
+        <button id="role-student-btn" type="button" class="py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white">🎓 Student Login</button>
+        <button id="role-admin-btn" type="button" class="py-2.5 rounded-xl text-xs font-semibold text-slate-400 hover:text-white">🛡️ Admin Login</button>
+      </div>
+
+      <!-- Google Sign-In Button -->
+      <button id="google-login-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-white text-slate-900 font-bold text-sm flex items-center justify-center gap-3 hover:bg-slate-100 transition mb-5 shadow-lg">
+        <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+        <span id="google-btn-text">Continue with Google</span>
+      </button>
+
+      <!-- Student Login / Registration Sub-tabs -->
+      <div id="student-mode-tabs" class="flex gap-2 p-1 rounded-xl bg-slate-950 mb-4">
+        <button id="tab-login" type="button" class="flex-1 py-2 rounded-lg text-xs font-bold bg-blue-600/30 text-blue-300 border border-blue-500/30">Existing Login</button>
+        <button id="tab-register" type="button" class="flex-1 py-2 rounded-lg text-xs font-semibold text-slate-400">New Registration</button>
+      </div>
+
+      <form id="auth-form" class="space-y-3.5">
+        <div id="register-fields" class="space-y-3.5 hidden">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Full Name</label>
+            <input id="auth-name" type="text" placeholder="Your full name" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-sm text-white" />
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Phone</label>
+              <input id="auth-phone" type="tel" placeholder="+91 98765..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-sm text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Career Track</label>
+              <select id="auth-track" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-xs text-white">
+                <option>Agentic AI &amp; LLMs</option>
+                <option>Python &amp; Cloud</option>
+                <option>Data Science</option>
+                <option>Full-Stack Web</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Email Address</label>
+          <input id="auth-email" type="email" required placeholder="you@zayom.in" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-sm text-white" />
+        </div>
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-semibold text-slate-300">Password</label>
+            <button type="button" id="forgot-pass-btn" class="text-[11px] text-blue-400 hover:underline">Forgot password?</button>
+          </div>
+          <input id="auth-password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-sm text-white" />
+        </div>
+
+        <button type="submit" id="auth-submit-btn" class="w-full btn-primary py-3 rounded-xl text-sm font-bold">Sign In to Student Dashboard</button>
+      </form>
+
+      <div class="mt-5 pt-4 border-t border-white/10 flex items-center justify-between text-xs">
+        <button id="demo-student-btn" type="button" class="font-semibold text-amber-400 hover:underline">⚡ Demo Student</button>
+        <button id="direct-admin-btn" type="button" class="font-semibold text-purple-400 hover:underline">🛡️ Direct Admin Access</button>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW A: STUDENT WORKSPACE                                             -->
+    <!-- ===================================================================== -->
+    <div id="student-workspace" class="hidden space-y-10">
+      <div class="glass-panel rounded-3xl p-7 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        <div class="flex items-center gap-4">
+          <div id="student-avatar" class="w-14 h-14 rounded-2xl bg-gradient-to-br from-blue-600 to-purple-600 flex items-center justify-center font-display font-extrabold text-xl text-white shadow-lg">AS</div>
+          <div>
+            <span class="text-xs font-bold tracking-widest text-blue-400 uppercase">ZAYOM Student Workspace</span>
+            <h1 id="welcome-heading" class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-0.5">Welcome back!</h1>
+            <p id="welcome-sub" class="text-xs text-slate-400 mt-0.5"></p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <div class="px-4 py-2 rounded-xl bg-slate-950/80 border border-amber-500/30 text-center">
+            <span class="text-[10px] text-slate-400 block uppercase">Learning XP</span>
+            <span id="student-xp" class="font-display font-extrabold text-base text-amber-400">450 XP</span>
+          </div>
+          <a href="courses.html" class="btn-primary px-4 py-3 rounded-xl text-xs font-bold">+ Enroll Course</a>
+          <button class="logout-trigger px-4 py-3 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300">Sign Out</button>
+        </div>
+      </div>
+
+      <div>
+        <h2 class="font-display font-bold text-xl text-white mb-5">My Enrolled Cohorts, Progress &amp; Skill Assessments</h2>
+        <div id="enrolled-courses-list" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <div class="lg:col-span-5 glass-panel rounded-3xl p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="font-display font-bold text-base text-white mb-3">📝 Personal Study Notes</h3>
+            <textarea id="student-notes-area" rows="5" placeholder="Write code snippets, interview prep notes..." class="w-full p-3.5 rounded-2xl bg-slate-950/80 border border-white/10 text-xs text-slate-200"></textarea>
+          </div>
+          <button id="save-notes-btn" class="mt-3 w-full py-2.5 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white">Save Notes</button>
+        </div>
+
+        <div class="lg:col-span-7 glass-panel rounded-3xl p-6">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="font-display font-bold text-base text-white">My Career Applications</h3>
+            <a href="careers.html" class="text-xs font-semibold text-blue-400 hover:underline">Browse Open Roles →</a>
+          </div>
+          <div id="student-apps-list" class="overflow-x-auto"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- VIEW B: NO-CODE ADMIN STUDIO (ZERO CODE EDITS NEEDED)                 -->
+    <!-- ===================================================================== -->
+    <div id="admin-workspace" class="hidden space-y-10">
+      <div class="glass-panel rounded-3xl p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-amber-500/30">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-amber-400 uppercase">ZAYOM.IN No-Code Control Center</span>
+          <h1 class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-0.5">Admin Studio &amp; Live CMS</h1>
+          <p class="text-xs text-slate-400 mt-1">Manage Flash News, Courses, Coming Soon Flags, Ratings, Trainer Names, Coupons, Events with Images, Payment QR, DD AI Chatbot &amp; Support Tickets.</p>
+        </div>
+        <div class="flex items-center gap-3">
+          <button id="export-csv-btn" class="px-4 py-2.5 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-bold">⬇ Export Revenue CSV</button>
+          <button class="logout-trigger px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-slate-300 text-xs font-semibold">Sign Out</button>
+        </div>
+      </div>
+
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="glass-panel rounded-2xl p-5"><p class="text-xs text-slate-400">Revenue (INR)</p><p id="kpi-revenue" class="font-display font-extrabold text-2xl text-emerald-400 mt-1">₹0</p></div>
+        <div class="glass-panel rounded-2xl p-5"><p class="text-xs text-slate-400">Courses</p><p id="kpi-courses" class="font-display font-extrabold text-2xl text-white mt-1">0</p></div>
+        <div class="glass-panel rounded-2xl p-5"><p class="text-xs text-slate-400">Trainers</p><p id="kpi-trainers" class="font-display font-extrabold text-2xl text-purple-400 mt-1">0</p></div>
+        <div class="glass-panel rounded-2xl p-5"><p class="text-xs text-slate-400">Support Tickets</p><p id="kpi-tickets" class="font-display font-extrabold text-2xl text-amber-400 mt-1">0</p></div>
+        <div class="glass-panel rounded-2xl p-5"><p class="text-xs text-slate-400">Reviews</p><p id="kpi-reviews" class="font-display font-extrabold text-2xl text-blue-400 mt-1">0</p></div>
+      </div>
+
+      <!-- 1. Flash News Ticker + Payment QR Settings + DD Chatbot Settings -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Flash News & Payment QR -->
+        <div class="glass-panel rounded-3xl p-6 space-y-4">
+          <h2 class="font-display font-bold text-base text-white">📰 Flash News &amp; Payment QR Config</h2>
+          <form id="settings-form" class="space-y-3 text-xs">
+            <div>
+              <label class="block text-slate-400 mb-1">Scrolling Top Flash News Text</label>
+              <textarea id="set-flash-news" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white"></textarea>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Merchant UPI ID</label>
+              <input id="set-upi-id" type="text" placeholder="zayom@upi" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Upload Merchant Payment QR Image (or URL)</label>
+              <input id="set-qr-url" type="text" placeholder="https://... or upload below" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white mb-1.5" />
+              <input id="set-qr-file" type="file" accept="image/*" class="text-slate-300" />
+            </div>
+            <button type="submit" class="w-full btn-primary py-2.5 rounded-xl font-bold uppercase">Save Site &amp; QR Settings</button>
+          </form>
+        </div>
+
+        <!-- DD AI Chatbot & Future Ollama / Vertex AI Settings -->
+        <div class="glass-panel rounded-3xl p-6 space-y-4">
+          <h2 class="font-display font-bold text-base text-white">🤖 Chatbot ("DD") &amp; AI Agent Config</h2>
+          <form id="bot-settings-form" class="space-y-3 text-xs">
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-slate-400 mb-1">Chatbot Name</label>
+                <input id="set-bot-name" type="text" placeholder="DD" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">AI Backend Engine</label>
+                <select id="set-bot-provider" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white">
+                  <option value="built-in">Built-in Smart Guide</option>
+                  <option value="ollama">Ollama Local Agent</option>
+                  <option value="vertex-ai">Google Vertex AI Agent</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Chatbot Logo Image URL (Optional)</label>
+              <input id="set-bot-logo" type="text" placeholder="https://... (leave blank for DD emblem)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block text-slate-400 mb-1">Ollama / Vertex Endpoint</label>
+                <input id="set-bot-endpoint" type="text" placeholder="http://localhost:11434/api/generate" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Model Name</label>
+                <input id="set-bot-model" type="text" placeholder="llama3.2 / gemini-pro" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Welcome Greeting</label>
+              <textarea id="set-bot-welcome" rows="2" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white"></textarea>
+            </div>
+            <button type="submit" class="w-full btn-gold py-2.5 rounded-xl uppercase">Update DD Chatbot</button>
+          </form>
+        </div>
+
+        <!-- Add Event with Image & Description -->
+        <div class="glass-panel rounded-3xl p-6 space-y-4">
+          <h2 class="font-display font-bold text-base text-white">📸 Add Event / Showcase Card</h2>
+          <form id="new-event-form" class="space-y-3 text-xs">
+            <input id="ev-title" type="text" required placeholder="Event Title" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+            <div class="grid grid-cols-2 gap-2">
+              <input id="ev-date" type="text" required placeholder="Date (e.g. Dec 25, 2026)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+              <input id="ev-location" type="text" required placeholder="Venue / Live Online" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Event Banner Image URL or Upload</label>
+              <input id="ev-img-url" type="text" placeholder="https://images.unsplash.com/..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white mb-1" />
+              <input id="ev-img-file" type="file" accept="image/*" class="text-slate-300" />
+            </div>
+            <textarea id="ev-desc" rows="2" required placeholder="Event description & highlights..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white"></textarea>
+            <button type="submit" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold uppercase">Publish Event Card</button>
+          </form>
+        </div>
+      </div>
+
+      <!-- 2. Course Studio (Add Course + Edit Price, Rating, Trainer Name, Coming Soon Toggle) & Coupon Manager -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Publish New Course -->
+        <div class="lg:col-span-5 glass-panel rounded-3xl p-6">
+          <h2 class="font-display font-bold text-base text-white mb-4">+ Add New Course</h2>
+          <form id="new-course-form" class="space-y-3 text-xs">
+            <input id="c-title" type="text" required placeholder="Course Title" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+            <div class="grid grid-cols-2 gap-2.5">
+              <select id="c-category" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white">
+                <option>Agentic AI</option>
+                <option>Backend &amp; Cloud</option>
+                <option>Data Science</option>
+                <option>Full-Stack</option>
+              </select>
+              <input id="c-price" type="number" required placeholder="Price INR (e.g. 3999)" class="px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+            </div>
+            <div class="grid grid-cols-3 gap-2">
+              <input id="c-instructor" type="text" required placeholder="Trainer Name" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+              <input id="c-duration" type="text" required placeholder="6 Weeks" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+              <input id="c-rating" type="text" value="4.9" placeholder="Rating (4.9)" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+            </div>
+            <label class="flex items-center gap-2 text-slate-300 pt-1">
+              <input id="c-coming-soon" type="checkbox" class="accent-amber-500" />
+              <span>Mark as "Coming Soon" (hides price &amp; shows custom message)</span>
+            </label>
+            <input id="c-cs-text" type="text" placeholder="Coming Soon message (e.g. Launching Jan 2027!)" class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+            <button type="submit" class="w-full btn-primary py-3 rounded-xl font-bold uppercase">Publish Course to Home &amp; Catalogue</button>
+          </form>
+        </div>
+
+        <!-- Coupon & Discount Manager -->
+        <div class="lg:col-span-7 glass-panel rounded-3xl p-6 space-y-4">
+          <h2 class="font-display font-bold text-base text-white">🎟️ Manage Discount Coupons</h2>
+          <form id="coupon-form" class="grid grid-cols-1 sm:grid-cols-4 gap-2.5 text-xs">
+            <input id="cp-code" type="text" required placeholder="Code (e.g. ZAYOM30)" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white uppercase" />
+            <input id="cp-pct" type="number" min="1" max="100" required placeholder="% Off (e.g. 30)" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+            <input id="cp-label" type="text" required placeholder="Label (e.g. 30% Offer)" class="px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+            <button type="submit" class="btn-gold rounded-xl font-bold uppercase py-2.5">Save Coupon</button>
+          </form>
+          <div id="admin-coupons-table" class="overflow-x-auto"></div>
+        </div>
+      </div>
+
+      <!-- 3. Inline Editable Courses Table (Edit Price, Rating, Trainer Name, Coming Soon Status) -->
+      <div class="glass-panel rounded-3xl p-7">
+        <h2 class="font-display font-bold text-lg text-white mb-2">Edit Courses, Pricing, Ratings, Trainer Names &amp; Coming Soon Status</h2>
+        <p class="text-xs text-slate-400 mb-4">Modify any value inline and click <strong>Save</strong> — changes reflect immediately on the Homepage &amp; Courses page.</p>
+        <div id="admin-courses-table" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- 4. Active Events Manager -->
+      <div class="glass-panel rounded-3xl p-7">
+        <h2 class="font-display font-bold text-lg text-white mb-4">Manage Homepage Events &amp; Images</h2>
+        <div id="admin-events-table" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- 5. Support Tickets Manager -->
+      <div class="glass-panel rounded-3xl p-7">
+        <h2 class="font-display font-bold text-lg text-white mb-4">🎧 Student &amp; Visitor Support Tickets</h2>
+        <div id="admin-tickets-table" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- 6. Complete Trainer Details & Onboarding Data -->
+      <div class="glass-panel rounded-3xl p-7">
+        <h2 class="font-display font-bold text-lg text-white mb-4">👨‍🏫 Complete Trainer Details &amp; Faculty Applications</h2>
+        <div id="admin-trainers-table" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- 7. Edit Platform Ratings & Reviews -->
+      <div class="glass-panel rounded-3xl p-7">
+        <h2 class="font-display font-bold text-lg text-white mb-4">⭐ Edit Ratings &amp; Community Reviews</h2>
+        <div id="admin-reviews-table" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- 8. Payments Ledger -->
+      <div class="glass-panel rounded-3xl p-7">
+        <h2 class="font-display font-bold text-lg text-white mb-4">💳 Fee Transactions &amp; QR Screenshot Receipts</h2>
+        <div id="admin-payments-table" class="overflow-x-auto"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Quiz & Certificate Modals for Students -->
+  <div id="quiz-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+    <div class="glass-panel rounded-3xl max-w-xl w-full p-7 border-white/20 space-y-5">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 id="quiz-course-title" class="font-display font-bold text-lg text-white">Skill Quiz</h3>
+        <button id="close-quiz-btn" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+      <form id="quiz-form" class="space-y-4 max-h-[65vh] overflow-y-auto"></form>
+    </div>
+  </div>
+
+  <div id="cert-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-md p-4">
+    <div class="max-w-2xl w-full space-y-4">
+      <div id="printable-certificate" class="rounded-3xl p-10 bg-slate-950 border-2 border-amber-400/70 text-center space-y-5 shadow-2xl">
+        <p class="text-xs font-bold tracking-[0.3em] text-amber-400 uppercase">ZAYOM.IN • LEARN. INNOVATE. EVOLVE.</p>
+        <h2 class="font-display font-extrabold text-3xl text-white">VERIFIED CERTIFICATE OF COMPLETION</h2>
+        <p class="text-sm text-slate-400">Awarded to</p>
+        <p id="cert-student-name" class="font-display font-extrabold text-3xl brand-gradient-text">Student Name</p>
+        <p class="text-sm text-slate-400">for successfully completing</p>
+        <p id="cert-course-name" class="font-display font-bold text-xl text-white">Course Title</p>
+        <div class="pt-6 border-t border-white/10 flex items-center justify-between text-xs text-slate-400">
+          <span>Credential ID: <strong id="cert-id" class="text-slate-200">ZAYOM-2026</strong></span>
+          <span>Verify at: <strong class="text-blue-400">zayom.in</strong></span>
+        </div>
+      </div>
+      <div class="flex justify-end gap-3">
+        <button onclick="window.print()" class="btn-gold px-5 py-2.5 rounded-xl text-xs uppercase">Print / Save PDF</button>
+        <button id="close-cert-btn" class="px-5 py-2.5 rounded-xl bg-white/10 text-white text-xs font-semibold">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-mount"></div>
+
+  <script type="module">
+    import { renderNavbar, renderFooter, showToast } from "./js/layout.js";
+    import { ZayomDB } from "./js/firebase-config.js";
+
+    await renderNavbar("student");
+    renderFooter();
+
+    let selectedRole = "student";
+    let isRegisterMode = false;
+    let activeQuizCourse = null;
+    let activeQuizEnrollmentId = null;
+    let cachedPayments = [];
+
+    const authSection = document.getElementById("auth-section");
+    const studentWorkspace = document.getElementById("student-workspace");
+    const adminWorkspace = document.getElementById("admin-workspace");
+
+    // Role Switcher inside Unified Login Card
+    const roleStudentBtn = document.getElementById("role-student-btn");
+    const roleAdminBtn = document.getElementById("role-admin-btn");
+
+    function setAuthRole(role) {
+      selectedRole = role;
+      const isAdmin = role === "admin";
+      roleStudentBtn.className = !isAdmin ? "py-2.5 rounded-xl text-xs font-bold bg-blue-600 text-white" : "py-2.5 rounded-xl text-xs font-semibold text-slate-400";
+      roleAdminBtn.className = isAdmin ? "py-2.5 rounded-xl text-xs font-bold bg-amber-500 text-slate-950" : "py-2.5 rounded-xl text-xs font-semibold text-slate-400";
+      document.getElementById("student-mode-tabs").classList.toggle("hidden", isAdmin);
+      document.getElementById("register-fields").classList.add("hidden");
+      isRegisterMode = false;
+      document.getElementById("auth-submit-btn").textContent = isAdmin ? "Sign In to Admin Studio" : "Sign In to Student Dashboard";
+      document.getElementById("google-btn-text").textContent = isAdmin ? "Sign in as Admin with Google" : "Continue with Google";
+    }
+
+    roleStudentBtn.addEventListener("click", () => setAuthRole("student"));
+    roleAdminBtn.addEventListener("click", () => setAuthRole("admin"));
+
+    document.getElementById("tab-login").addEventListener("click", () => {
+      isRegisterMode = false;
+      document.getElementById("register-fields").classList.add("hidden");
+      document.getElementById("auth-submit-btn").textContent = "Sign In to Student Dashboard";
+    });
+
+    document.getElementById("tab-register").addEventListener("click", () => {
+      isRegisterMode = true;
+      document.getElementById("register-fields").classList.remove("hidden");
+      document.getElementById("auth-submit-btn").textContent = "Create Student Account";
+    });
+
+    document.getElementById("google-login-btn").addEventListener("click", async () => {
+      try {
+        await ZayomDB.loginWithGoogle(selectedRole);
+        await renderNavbar("student");
+        showToast(`Signed in as ${selectedRole.toUpperCase()}!`);
+        routeWorkspace();
+      } catch (err) {
+        showToast(err.message || "Google Sign-In cancelled", "error");
+      }
+    });
+
+    document.getElementById("forgot-pass-btn").addEventListener("click", async () => {
+      const email = document.getElementById("auth-email").value.trim();
+      if (!email) return showToast("Enter your email first.", "error");
+      await ZayomDB.resetPassword(email);
+      showToast(`Password reset email sent to ${email}.`);
+    });
+
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("auth-email").value.trim();
+      const password = document.getElementById("auth-password").value;
+      const name = document.getElementById("auth-name").value.trim() || email.split("@")[0];
+      const phone = document.getElementById("auth-phone").value.trim();
+      const track = document.getElementById("auth-track").value;
+
+      try {
+        if (selectedRole === "student" && isRegisterMode) {
+          await ZayomDB.registerAccount({ name, email, password, role: "student", phone, track });
+          showToast("Student account created!");
+        } else {
+          await ZayomDB.loginAccount(email, password, selectedRole);
+          showToast(`Welcome to ${selectedRole === "admin" ? "Admin Studio" : "Student Dashboard"}!`);
+        }
+        await renderNavbar("student");
+        routeWorkspace();
+      } catch (err) {
+        showToast(err.message || "Authentication failed", "error");
+      }
+    });
+
+    document.getElementById("demo-student-btn").addEventListener("click", async () => {
+      await ZayomDB.loginAccount("aarav@zayom.in", "demo1234", "student");
+      await renderNavbar("student");
+      routeWorkspace();
+    });
+
+    document.getElementById("direct-admin-btn").addEventListener("click", async () => {
+      await ZayomDB.loginAccount("admin@zayom.in", "admin1234", "admin");
+      await renderNavbar("student");
+      showToast("Admin Studio opened!");
+      routeWorkspace();
+    });
+
+    document.querySelectorAll(".logout-trigger").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        await ZayomDB.logout();
+        await renderNavbar("student");
+        routeWorkspace();
+      });
+    });
+
+    // Helper: Convert uploaded image file to Data URL so no code edits are required
+    function fileToDataUrl(file) {
+      return new Promise((resolve) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function routeWorkspace() {
+      const user = ZayomDB.getCurrentUser();
+      if (!user) {
+        authSection.classList.remove("hidden");
+        studentWorkspace.classList.add("hidden");
+        adminWorkspace.classList.add("hidden");
+        return;
+      }
+      authSection.classList.add("hidden");
+      if (user.role === "admin") {
+        studentWorkspace.classList.add("hidden");
+        adminWorkspace.classList.remove("hidden");
+        loadAdminStudio();
+      } else {
+        adminWorkspace.classList.add("hidden");
+        studentWorkspace.classList.remove("hidden");
+        loadStudentDashboard(user);
+      }
+    }
+
+    // --- STUDENT DASHBOARD LOADER ---
+    async function loadStudentDashboard(user) {
+      const initials = user.name.split(" ").map(p => p[0]).join("").substring(0, 2).toUpperCase();
+      document.getElementById("student-avatar").textContent = initials || "ZS";
+      document.getElementById("welcome-heading").textContent = `Welcome back, ${user.name}`;
+      document.getElementById("welcome-sub").textContent = `${user.email} • Track: ${user.track || "AI & Cloud"}`;
+      document.getElementById("student-xp").textContent = `${user.xp || 250} XP`;
+      document.getElementById("student-notes-area").value = ZayomDB.getStudentNotes(user.email);
+
+      const courses = await ZayomDB.getCourses();
+      const enrollments = await ZayomDB.getStudentEnrollments(user.email);
+      const enrolledContainer = document.getElementById("enrolled-courses-list");
+
+      if (!enrollments.length) {
+        enrolledContainer.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-8 text-center space-y-3"><p class="text-slate-300 font-semibold">No active course enrollments yet.</p><a href="courses.html" class="inline-block btn-primary px-5 py-2.5 rounded-xl text-xs">Explore Courses →</a></div>`;
+      } else {
+        enrolledContainer.innerHTML = enrollments.map(enr => {
+          const courseObj = courses.find(c => c.id === enr.courseId) || { modules: ["Module 1", "Module 2", "Module 3", "Module 4"], quiz: [] };
+          const modules = courseObj.modules || [];
+          const completed = new Set(enr.completedModules || []);
+          const pct = Math.round((completed.size / Math.max(modules.length, 1)) * 100);
+          return `
+            <div class="glass-panel rounded-3xl p-6 space-y-4">
+              <div class="flex items-start justify-between">
+                <div>
+                  <span class="text-[11px] font-bold text-emerald-400 uppercase">Enrolled • ${enr.enrolledAt}</span>
+                  <h3 class="font-display font-bold text-lg text-white">${enr.courseTitle}</h3>
+                </div>
+                <span class="font-display font-extrabold text-lg text-amber-400">${pct}%</span>
+              </div>
+              <div class="space-y-2">
+                ${modules.map((mod, idx) => `
+                  <label class="flex items-center gap-3 p-2.5 rounded-xl bg-slate-950/60 border border-white/5 cursor-pointer text-xs text-slate-200">
+                    <input type="checkbox" data-enr-id="${enr.id}" data-mod-idx="${idx}" class="mod-checkbox accent-blue-500 w-4 h-4" ${completed.has(idx) ? "checked" : ""} />
+                    <span>${mod}</span>
+                  </label>
+                `).join("")}
+              </div>
+              <div class="pt-3 border-t border-white/10 flex justify-between items-center">
+                <button data-course-id="${enr.courseId}" data-enr-id="${enr.id}" class="take-quiz-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-blue-500/20 text-blue-300">
+                  ${enr.quizPassed ? `✓ Quiz Passed (${enr.quizScore}%)` : "📝 Take Skill Quiz"}
+                </button>
+                <button data-course="${enr.courseTitle}" data-txn="${enr.txnId}" class="open-cert-btn btn-gold px-4 py-2 rounded-xl text-xs">🏆 Certificate</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        document.querySelectorAll(".mod-checkbox").forEach(cb => {
+          cb.addEventListener("change", async () => {
+            const enrId = cb.dataset.enrId;
+            const boxes = [...document.querySelectorAll(`.mod-checkbox[data-enr-id="${enrId}"]`)];
+            await ZayomDB.updateModuleProgress(enrId, boxes.filter(b => b.checked).map(b => Number(b.dataset.modIdx)));
+            loadStudentDashboard(user);
+          });
+        });
+
+        document.querySelectorAll(".take-quiz-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const cObj = courses.find(c => c.id === btn.dataset.courseId);
+            if (!cObj || !cObj.quiz || !cObj.quiz.length) return showToast("Quiz coming soon!");
+            activeQuizCourse = cObj;
+            activeQuizEnrollmentId = btn.dataset.enrId;
+            document.getElementById("quiz-course-title").textContent = cObj.title;
+            document.getElementById("quiz-form").innerHTML = cObj.quiz.map((item, qIdx) => `
+              <div class="p-4 rounded-2xl bg-slate-950/70 border border-white/10 space-y-2">
+                <p class="text-xs font-bold text-white">${qIdx + 1}. ${item.q}</p>
+                ${item.options.map((opt, oIdx) => `<label class="flex items-center gap-2 text-xs text-slate-300"><input type="radio" name="q_${qIdx}" value="${oIdx}" required /><span>${opt}</span></label>`).join("")}
+              </div>
+            `).join("") + `<button type="submit" class="w-full btn-gold py-3 rounded-xl text-xs uppercase">Submit Quiz</button>`;
+            const m = document.getElementById("quiz-modal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+          });
+        });
+
+        document.querySelectorAll(".open-cert-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            document.getElementById("cert-student-name").textContent = user.name;
+            document.getElementById("cert-course-name").textContent = btn.dataset.course;
+            document.getElementById("cert-id").textContent = "ZAYOM-" + btn.dataset.txn;
+            const m = document.getElementById("cert-modal");
+            m.classList.remove("hidden");
+            m.classList.add("flex");
+          });
+        });
+      }
+
+      const apps = await ZayomDB.getApplications(user.email);
+      document.getElementById("student-apps-list").innerHTML = !apps.length
+        ? `<p class="text-xs text-slate-400">No applications yet.</p>`
+        : `<table class="w-full text-left text-xs"><thead><tr class="text-slate-400 border-b border-white/10"><th class="py-2">Role</th><th>Company</th><th>Status</th></tr></thead><tbody>${apps.map(a => `<tr><td class="py-2.5 text-white font-semibold">${a.jobTitle}</td><td>${a.company}</td><td><span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold">${a.status}</span></td></tr>`).join("")}</tbody></table>`;
+    }
+
+    document.getElementById("save-notes-btn").addEventListener("click", () => {
+      const user = ZayomDB.getCurrentUser();
+      if (!user) return;
+      ZayomDB.saveStudentNotes(user.email, document.getElementById("student-notes-area").value);
+      showToast("Study notes saved!");
+    });
+
+    document.getElementById("close-quiz-btn").addEventListener("click", () => document.getElementById("quiz-modal").classList.add("hidden"));
+    document.getElementById("close-cert-btn").addEventListener("click", () => document.getElementById("cert-modal").classList.add("hidden"));
+
+    document.getElementById("quiz-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      let correct = 0;
+      activeQuizCourse.quiz.forEach((item, idx) => {
+        const chosen = document.querySelector(`input[name="q_${idx}"]:checked`);
+        if (chosen && Number(chosen.value) === item.answer) correct++;
+      });
+      const scorePct = Math.round((correct / activeQuizCourse.quiz.length) * 100);
+      await ZayomDB.saveQuizResult(activeQuizEnrollmentId, scorePct, scorePct >= 60);
+      document.getElementById("quiz-modal").classList.add("hidden");
+      showToast(`Quiz scored ${scorePct}%!`);
+      routeWorkspace();
+    });
+
+    // --- NO-CODE ADMIN STUDIO LOADER & HANDLERS ---
+    document.getElementById("settings-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      let qrUrl = document.getElementById("set-qr-url").value.trim();
+      const file = document.getElementById("set-qr-file").files[0];
+      if (file) qrUrl = await fileToDataUrl(file);
+
+      await ZayomDB.saveSiteSettings({
+        flashNews: document.getElementById("set-flash-news").value.trim(),
+        upiId: document.getElementById("set-upi-id").value.trim(),
+        paymentQrUrl: qrUrl
+      });
+      await renderNavbar("student");
+      showToast("Flash News & Payment QR updated live!");
+    });
+
+    document.getElementById("bot-settings-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await ZayomDB.saveSiteSettings({
+        botName: document.getElementById("set-bot-name").value.trim() || "DD",
+        botProvider: document.getElementById("set-bot-provider").value,
+        botLogoUrl: document.getElementById("set-bot-logo").value.trim(),
+        botEndpoint: document.getElementById("set-bot-endpoint").value.trim(),
+        botModel: document.getElementById("set-bot-model").value.trim(),
+        botWelcome: document.getElementById("set-bot-welcome").value.trim()
+      });
+      const oldBot = document.getElementById("dd-chatbot-root");
+      if (oldBot) oldBot.remove();
+      await renderNavbar("student");
+      showToast("Chatbot settings updated!");
+    });
+
+    document.getElementById("new-event-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      let imgUrl = document.getElementById("ev-img-url").value.trim();
+      const file = document.getElementById("ev-img-file").files[0];
+      if (file) imgUrl = await fileToDataUrl(file);
+
+      await ZayomDB.addEvent({
+        title: document.getElementById("ev-title").value.trim(),
+        date: document.getElementById("ev-date").value.trim(),
+        location: document.getElementById("ev-location").value.trim(),
+        imageUrl: imgUrl || "https://images.unsplash.com/photo-1540575467063-178a50c2df87?auto=format&fit=crop&w=900&q=80",
+        description: document.getElementById("ev-desc").value.trim(),
+        tag: "ZAYOM EVENT"
+      });
+      e.target.reset();
+      showToast("Event with image published to Homepage!");
+      loadAdminStudio();
+    });
+
+    document.getElementById("new-course-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await ZayomDB.addCourse({
+        title: document.getElementById("c-title").value.trim(),
+        category: document.getElementById("c-category").value,
+        price: Number(document.getElementById("c-price").value),
+        instructor: document.getElementById("c-instructor").value.trim(),
+        duration: document.getElementById("c-duration").value.trim(),
+        rating: document.getElementById("c-rating").value.trim() || "5.0",
+        comingSoon: document.getElementById("c-coming-soon").checked,
+        comingSoonText: document.getElementById("c-cs-text").value.trim() || "Admissions opening soon on zayom.in!",
+        level: "All Levels",
+        liveSchedule: "Weekend Live Cohort",
+        modules: ["Foundations & Architecture", "Hands-On Implementation", "Production Deployment", "Capstone Review"]
+      });
+      e.target.reset();
+      showToast("Course published to Home & Catalogue!");
+      loadAdminStudio();
+    });
+
+    document.getElementById("coupon-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await ZayomDB.saveCoupon({
+        code: document.getElementById("cp-code").value,
+        discountPercent: Number(document.getElementById("cp-pct").value),
+        label: document.getElementById("cp-label").value
+      });
+      e.target.reset();
+      showToast("Discount coupon saved!");
+      loadAdminStudio();
+    });
+
+    document.getElementById("export-csv-btn").addEventListener("click", () => {
+      if (!cachedPayments.length) return showToast("No payments to export yet.", "error");
+      const headers = ["TxnID", "Student", "Email", "Course", "Method", "Details", "Coupon", "AmountINR", "Date"];
+      const rows = cachedPayments.map(p => [p.id, `"${p.studentName}"`, p.studentEmail, `"${p.courseTitle}"`, p.method, `"${p.paymentMeta || ""}"`, p.couponUsed || "NONE", p.amount, p.date]);
+      const csv = [headers.join(","), ...rows.map(r => r.join(","))].join("\n");
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+      a.download = "zayom-revenue-ledger.csv";
+      a.click();
+    });
+
+    async function loadAdminStudio() {
+      const [settings, courses, coupons, events, tickets, trainers, reviews, payments] = await Promise.all([
+        ZayomDB.getSiteSettings(),
+        ZayomDB.getCourses(),
+        ZayomDB.getCoupons(),
+        ZayomDB.getEvents(),
+        ZayomDB.getTickets(),
+        ZayomDB.getTrainers(),
+        ZayomDB.getReviews(),
+        ZayomDB.getAllPayments()
+      ]);
+
+      cachedPayments = payments;
+      const totalRev = payments.reduce((sum, p) => sum + Number(p.amount || 0), 0);
+      document.getElementById("kpi-revenue").textContent = `₹${totalRev.toLocaleString("en-IN")}`;
+      document.getElementById("kpi-courses").textContent = courses.length;
+      document.getElementById("kpi-trainers").textContent = trainers.length;
+      document.getElementById("kpi-tickets").textContent = tickets.length;
+      document.getElementById("kpi-reviews").textContent = reviews.length;
+
+      // Populate Settings Forms
+      document.getElementById("set-flash-news").value = settings.flashNews || "";
+      document.getElementById("set-upi-id").value = settings.upiId || "";
+      document.getElementById("set-qr-url").value = settings.paymentQrUrl || "";
+      document.getElementById("set-bot-name").value = settings.botName || "DD";
+      document.getElementById("set-bot-provider").value = settings.botProvider || "built-in";
+      document.getElementById("set-bot-logo").value = settings.botLogoUrl || "";
+      document.getElementById("set-bot-endpoint").value = settings.botEndpoint || "";
+      document.getElementById("set-bot-model").value = settings.botModel || "";
+      document.getElementById("set-bot-welcome").value = settings.botWelcome || "";
+
+      // Coupons Table
+      document.getElementById("admin-coupons-table").innerHTML = `
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400 border-b border-white/10"><tr><th class="py-2">Code</th><th>Discount</th><th>Label</th><th>Action</th></tr></thead>
+          <tbody class="divide-y divide-white/5">
+            ${coupons.map(cp => `
+              <tr>
+                <td class="py-2.5 font-mono font-bold text-amber-400">${cp.code}</td>
+                <td>${cp.discountPercent}%</td>
+                <td>${cp.label}</td>
+                <td><button data-id="${cp.id}" class="del-cp-btn text-rose-400 hover:underline">Delete</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+      document.querySelectorAll(".del-cp-btn").forEach(btn => {
+        btn.addEventListener("click", async () => { await ZayomDB.deleteCoupon(btn.dataset.id); loadAdminStudio(); });
+      });
+
+      // Inline Editable Courses Table (Money, Rating, Trainer Name, Coming Soon)
+      document.getElementById("admin-courses-table").innerHTML = `
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400 border-b border-white/10">
+            <tr><th class="py-2">Course Title</th><th>Trainer Name</th><th>Price (₹)</th><th>Rating</th><th>Coming Soon</th><th>Coming Soon Text</th><th>Actions</th></tr>
+          </thead>
+          <tbody class="divide-y divide-white/5">
+            ${courses.map(c => `
+              <tr>
+                <td class="py-3 font-semibold text-white pr-2">${c.title}</td>
+                <td class="pr-2"><input id="edit-tr-${c.id}" type="text" value="${c.instructor}" class="w-32 px-2 py-1 rounded bg-slate-950 border border-white/15 text-white" /></td>
+                <td class="pr-2"><input id="edit-pr-${c.id}" type="number" value="${c.price}" class="w-24 px-2 py-1 rounded bg-slate-950 border border-white/15 text-amber-400 font-bold" /></td>
+                <td class="pr-2"><input id="edit-rt-${c.id}" type="text" value="${c.rating}" class="w-16 px-2 py-1 rounded bg-slate-950 border border-white/15 text-white" /></td>
+                <td class="pr-2 text-center"><input id="edit-cs-${c.id}" type="checkbox" ${c.comingSoon ? "checked" : ""} class="accent-amber-500 w-4 h-4" /></td>
+                <td class="pr-2"><input id="edit-cst-${c.id}" type="text" value="${c.comingSoonText || ""}" class="w-44 px-2 py-1 rounded bg-slate-950 border border-white/15 text-slate-300" /></td>
+                <td class="flex gap-1.5 py-2.5">
+                  <button data-id="${c.id}" class="save-course-btn px-3 py-1 rounded bg-emerald-500/20 text-emerald-300 font-bold hover:bg-emerald-500/30">Save</button>
+                  <button data-id="${c.id}" class="del-course-btn px-2.5 py-1 rounded bg-rose-500/20 text-rose-300">Del</button>
+                </td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+      document.querySelectorAll(".save-course-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.id;
+          await ZayomDB.updateCourse(id, {
+            instructor: document.getElementById(`edit-tr-${id}`).value.trim(),
+            price: Number(document.getElementById(`edit-pr-${id}`).value),
+            rating: document.getElementById(`edit-rt-${id}`).value.trim(),
+            comingSoon: document.getElementById(`edit-cs-${id}`).checked,
+            comingSoonText: document.getElementById(`edit-cst-${id}`).value.trim()
+          });
+          showToast("Course updated live on Home & Catalogue!");
+          loadAdminStudio();
+        });
+      });
+      document.querySelectorAll(".del-course-btn").forEach(btn => {
+        btn.addEventListener("click", async () => { await ZayomDB.deleteCourse(btn.dataset.id); loadAdminStudio(); });
+      });
+
+      // Events Table
+      document.getElementById("admin-events-table").innerHTML = `
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400 border-b border-white/10"><tr><th class="py-2">Image</th><th>Event Title</th><th>Date</th><th>Description</th><th>Action</th></tr></thead>
+          <tbody class="divide-y divide-white/5">
+            ${events.map(ev => `
+              <tr>
+                <td class="py-2.5"><img src="${ev.imageUrl}" class="w-16 h-10 object-cover rounded-lg" /></td>
+                <td class="font-bold text-white pr-3">${ev.title}</td>
+                <td class="pr-3">${ev.date}</td>
+                <td class="text-slate-400 max-w-xs truncate pr-3">${ev.description}</td>
+                <td><button data-id="${ev.id}" class="del-ev-btn px-2.5 py-1 rounded bg-rose-500/20 text-rose-300">Remove</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+      document.querySelectorAll(".del-ev-btn").forEach(btn => {
+        btn.addEventListener("click", async () => { await ZayomDB.deleteEvent(btn.dataset.id); loadAdminStudio(); });
+      });
+
+      // Tickets Table
+      document.getElementById("admin-tickets-table").innerHTML = !tickets.length
+        ? `<p class="text-xs text-slate-400">No support tickets raised yet.</p>`
+        : `<table class="w-full text-left text-xs">
+            <thead class="text-slate-400 border-b border-white/10"><tr><th class="py-2">Ticket ID</th><th>User</th><th>Issue</th><th>Admin Reply</th><th>Status</th><th>Save</th></tr></thead>
+            <tbody class="divide-y divide-white/5">
+              ${tickets.map(t => `
+                <tr>
+                  <td class="py-3 font-mono font-bold text-amber-400">${t.id}</td>
+                  <td>${t.name}<br><span class="text-slate-400">${t.email}</span></td>
+                  <td class="max-w-xs"><strong>${t.subject}</strong><br><span class="text-slate-400">${t.message}</span></td>
+                  <td><input id="tkt-rep-${t.id}" type="text" value="${t.adminReply || ""}" class="w-48 px-2 py-1 rounded bg-slate-950 border border-white/15 text-white" /></td>
+                  <td>
+                    <select id="tkt-st-${t.id}" class="px-2 py-1 rounded bg-slate-950 border border-white/15 text-white">
+                      <option ${t.status === "Open" ? "selected" : ""}>Open</option>
+                      <option ${t.status === "In Progress" ? "selected" : ""}>In Progress</option>
+                      <option ${t.status === "Resolved" ? "selected" : ""}>Resolved</option>
+                    </select>
+                  </td>
+                  <td><button data-id="${t.id}" class="save-tkt-btn px-3 py-1 rounded bg-blue-500/20 text-blue-300 font-bold">Update</button></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>`;
+      document.querySelectorAll(".save-tkt-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.id;
+          await ZayomDB.updateTicket(id, {
+            adminReply: document.getElementById(`tkt-rep-${id}`).value.trim(),
+            status: document.getElementById(`tkt-st-${id}`).value
+          });
+          showToast(`Ticket ${id} updated!`);
+        });
+      });
+
+      // Full Trainer Details Table
+      document.getElementById("admin-trainers-table").innerHTML = !trainers.length
+        ? `<p class="text-xs text-slate-400">No trainers registered yet.</p>`
+        : `<table class="w-full text-left text-xs">
+            <thead class="text-slate-400 border-b border-white/10"><tr><th class="py-2">Trainer Name &amp; Contact</th><th>Domain &amp; Exp</th><th>Bio / Syllabus</th><th>Profile Link</th><th>Status</th><th>Action</th></tr></thead>
+            <tbody class="divide-y divide-white/5">
+              ${trainers.map(t => `
+                <tr>
+                  <td class="py-3 font-bold text-white">${t.name}<br><span class="text-slate-400 font-normal">${t.email} • ${t.phone || "N/A"}</span></td>
+                  <td>${t.domain}<br><span class="text-amber-400">${t.experience}</span></td>
+                  <td class="max-w-xs text-slate-300">${t.bio || "—"}</td>
+                  <td><a href="${t.profileUrl || "#"}" target="_blank" class="text-blue-400 underline">Open Link</a></td>
+                  <td><span class="px-2 py-0.5 rounded bg-purple-500/20 text-purple-300 font-bold">${t.status}</span></td>
+                  <td><button data-id="${t.id}" class="approve-tr-btn px-3 py-1 rounded bg-emerald-500/20 text-emerald-300 font-bold">Approve</button></td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>`;
+      document.querySelectorAll(".approve-tr-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          await ZayomDB.updateTrainerStatus(btn.dataset.id, "Approved");
+          showToast("Trainer approved!");
+          loadAdminStudio();
+        });
+      });
+
+      // Editable Ratings & Reviews Table
+      document.getElementById("admin-reviews-table").innerHTML = `
+        <table class="w-full text-left text-xs">
+          <thead class="text-slate-400 border-b border-white/10"><tr><th class="py-2">Reviewer</th><th>Role</th><th>Stars (1-5)</th><th>Comment</th><th>Action</th></tr></thead>
+          <tbody class="divide-y divide-white/5">
+            ${reviews.map(r => `
+              <tr>
+                <td class="py-2.5 font-bold text-white">${r.name}</td>
+                <td>${r.role}</td>
+                <td><input id="rev-st-${r.id}" type="number" min="1" max="5" value="${r.rating}" class="w-14 px-2 py-1 rounded bg-slate-950 border border-white/15 text-amber-400 font-bold" /></td>
+                <td><input id="rev-cm-${r.id}" type="text" value="${r.comment}" class="w-64 px-2 py-1 rounded bg-slate-950 border border-white/15 text-slate-200" /></td>
+                <td><button data-id="${r.id}" class="save-rev-btn px-3 py-1 rounded bg-emerald-500/20 text-emerald-300 font-bold">Save</button></td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+      document.querySelectorAll(".save-rev-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          const id = btn.dataset.id;
+          await ZayomDB.updateReview(id, {
+            rating: Number(document.getElementById(`rev-st-${id}`).value),
+            comment: document.getElementById(`rev-cm-${id}`).value.trim()
+          });
+          showToast("Review rating updated!");
+        });
+      });
+
+      // Payments Table
+      document.getElementById("admin-payments-table").innerHTML = !payments.length
+        ? `<p class="text-xs text-slate-400">No payments recorded yet.</p>`
+        : `<table class="w-full text-left text-xs">
+            <thead class="text-slate-400 border-b border-white/10"><tr><th class="py-2">Txn ID</th><th>Student</th><th>Course</th><th>Method &amp; Receipt</th><th>Coupon</th><th>Amount</th></tr></thead>
+            <tbody class="divide-y divide-white/5">
+              ${payments.map(p => `
+                <tr>
+                  <td class="py-2.5 font-mono text-slate-300">${p.id}</td>
+                  <td class="text-white">${p.studentName}</td>
+                  <td>${p.courseTitle}</td>
+                  <td>${p.method} <span class="text-slate-400">(${p.paymentMeta || "Verified"})</span></td>
+                  <td>${p.couponUsed || "—"}</td>
+                  <td class="font-bold text-emerald-400">₹${Number(p.amount).toLocaleString("en-IN")}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>`;
+    }
+
+    routeWorkspace();
+  </script>
+</body>
+</html>

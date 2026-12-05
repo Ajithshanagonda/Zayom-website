@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trainer Portal &amp; Faculty Login | ZAYOM (zayom.in)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar-mount"></div>
+
+  <main class="flex-grow max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
+    <!-- Trainer Auth Section -->
+    <div id="trainer-auth-box" class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+      <div class="lg:col-span-6 glass-panel rounded-3xl p-8">
+        <span class="text-xs font-bold tracking-[0.2em] text-purple-400 uppercase">ZAYOM Faculty Network</span>
+        <h1 class="font-display font-extrabold text-3xl text-white mt-1 mb-2">Trainer Login &amp; Onboarding</h1>
+        <p class="text-xs text-slate-400 mb-6">Sign in to manage your cohorts or register as a new ZAYOM industry mentor.</p>
+
+        <button id="tr-google-btn" type="button" class="w-full py-3 px-4 rounded-xl bg-white text-slate-900 font-bold text-sm flex items-center justify-center gap-3 hover:bg-slate-100 transition mb-5">
+          <svg width="18" height="18" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z"/><path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z"/></svg>
+          <span>Continue as Trainer with Google</span>
+        </button>
+
+        <div class="flex gap-2 p-1 rounded-xl bg-slate-950 mb-5">
+          <button id="tr-tab-login" class="flex-1 py-2 rounded-lg text-xs font-bold bg-purple-600 text-white">Trainer Login</button>
+          <button id="tr-tab-register" class="flex-1 py-2 rounded-lg text-xs font-semibold text-slate-400">Apply &amp; Register</button>
+        </div>
+
+        <form id="trainer-auth-form" class="space-y-3.5">
+          <div id="tr-reg-fields" class="space-y-3.5 hidden">
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Full Name</label>
+                <input id="tr-name" type="text" placeholder="Priya Nair" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-xs text-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Phone</label>
+                <input id="tr-phone" type="tel" placeholder="+91 98765..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-xs text-white" />
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Expertise Domain</label>
+                <select id="tr-domain" class="w-full px-3 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-xs text-white">
+                  <option>Agentic AI &amp; Ollama / Vertex AI</option>
+                  <option>Python, FastAPI &amp; Cloud</option>
+                  <option>Data Science &amp; ML</option>
+                  <option>Full-Stack Web &amp; Flutter</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1">Experience (Years)</label>
+                <input id="tr-exp" type="number" min="1" max="35" placeholder="4" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-xs text-white" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">LinkedIn / GitHub URL</label>
+              <input id="tr-link" type="url" placeholder="https://linkedin.com/in/..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-xs text-white" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-300 mb-1">Short Bio &amp; Syllabus Plan</label>
+              <textarea id="tr-bio" rows="2" placeholder="Topics you want to teach..." class="w-full px-3.5 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs text-white"></textarea>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Trainer Email</label>
+            <input id="tr-email" type="email" required placeholder="mentor@zayom.in" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Password</label>
+            <input id="tr-password" type="password" required minlength="6" placeholder="••••••••" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-sm text-white" />
+          </div>
+
+          <button type="submit" id="tr-submit-btn" class="w-full btn-primary py-3 rounded-xl text-sm font-bold">Sign In to Trainer Workspace</button>
+        </form>
+      </div>
+
+      <div class="lg:col-span-6 space-y-6">
+        <div class="glass-panel rounded-3xl p-7 border-purple-500/20">
+          <h2 class="font-display font-bold text-xl text-white mb-3">Why Mentor on zayom.in?</h2>
+          <ul class="space-y-3 text-xs text-slate-300 leading-relaxed">
+            <li>✓ <strong>Flexible Remote Cohorts:</strong> Deliver live evening or weekend workshops from anywhere.</li>
+            <li>✓ <strong>Automated LMS &amp; Certificates:</strong> Student attendance, skill quizzes, and QR certificates are handled automatically.</li>
+            <li>✓ <strong>Admin Visibility:</strong> Your profile, expertise domain, and cohort ratings sync directly with the ZAYOM Admin Studio.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- Authenticated Trainer Workspace -->
+    <div id="trainer-workspace" class="hidden space-y-8">
+      <div class="glass-panel rounded-3xl p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-bold tracking-widest text-purple-400 uppercase">ZAYOM Faculty Workspace</span>
+          <h1 id="tr-welcome" class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-1">Welcome, Mentor</h1>
+          <p id="tr-sub" class="text-xs text-slate-400 mt-1"></p>
+        </div>
+        <button id="tr-logout-btn" class="px-4 py-2.5 rounded-xl text-xs font-semibold bg-white/5 hover:bg-white/10 border border-white/10 text-slate-300">Sign Out</button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div class="glass-panel rounded-3xl p-6">
+          <h2 class="font-display font-bold text-lg text-white mb-3">My Assigned &amp; Active Courses</h2>
+          <div id="tr-courses-list" class="space-y-3 text-xs"></div>
+        </div>
+        <div class="glass-panel rounded-3xl p-6">
+          <h2 class="font-display font-bold text-lg text-white mb-3">Faculty Onboarding Status</h2>
+          <div id="tr-status-card" class="text-xs text-slate-300"></div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div id="footer-mount"></div>
+
+  <script type="module">
+    import { renderNavbar, renderFooter, showToast } from "./js/layout.js";
+    import { ZayomDB } from "./js/firebase-config.js";
+
+    await renderNavbar("trainer");
+    renderFooter();
+
+    let isReg = false;
+
+    document.getElementById("tr-tab-login").addEventListener("click", () => {
+      isReg = false;
+      document.getElementById("tr-reg-fields").classList.add("hidden");
+      document.getElementById("tr-submit-btn").textContent = "Sign In to Trainer Workspace";
+      document.getElementById("tr-tab-login").className = "flex-1 py-2 rounded-lg text-xs font-bold bg-purple-600 text-white";
+      document.getElementById("tr-tab-register").className = "flex-1 py-2 rounded-lg text-xs font-semibold text-slate-400";
+    });
+
+    document.getElementById("tr-tab-register").addEventListener("click", () => {
+      isReg = true;
+      document.getElementById("tr-reg-fields").classList.remove("hidden");
+      document.getElementById("tr-submit-btn").textContent = "Register & Submit Trainer Profile";
+      document.getElementById("tr-tab-register").className = "flex-1 py-2 rounded-lg text-xs font-bold bg-purple-600 text-white";
+      document.getElementById("tr-tab-login").className = "flex-1 py-2 rounded-lg text-xs font-semibold text-slate-400";
+    });
+
+    document.getElementById("tr-google-btn").addEventListener("click", async () => {
+      await ZayomDB.loginWithGoogle("trainer");
+      await renderNavbar("trainer");
+      showToast("Signed in to Trainer Workspace!");
+      loadTrainerView();
+    });
+
+    document.getElementById("trainer-auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const email = document.getElementById("tr-email").value.trim();
+      const password = document.getElementById("tr-password").value;
+
+      try {
+        if (isReg) {
+          const name = document.getElementById("tr-name").value.trim() || email.split("@")[0];
+          const phone = document.getElementById("tr-phone").value.trim();
+          const domain = document.getElementById("tr-domain").value;
+          const experience = (document.getElementById("tr-exp").value || "2") + " Years";
+          const profileUrl = document.getElementById("tr-link").value.trim();
+          const bio = document.getElementById("tr-bio").value.trim();
+
+          await ZayomDB.registerAccount({ name, email, password, role: "trainer", phone, domain, experience, profileUrl });
+          await ZayomDB.submitTrainerApplication({ name, email, phone, domain, experience, profileUrl, bio });
+          showToast("Trainer account created & profile sent to Admin!");
+        } else {
+          await ZayomDB.loginAccount(email, password, "trainer");
+          showToast("Signed in to Trainer Workspace.");
+        }
+        await renderNavbar("trainer");
+        loadTrainerView();
+      } catch (err) {
+        showToast(err.message || "Login failed", "error");
+      }
+    });
+
+    document.getElementById("tr-logout-btn").addEventListener("click", async () => {
+      await ZayomDB.logout();
+      await renderNavbar("trainer");
+      loadTrainerView();
+    });
+
+    async function loadTrainerView() {
+      const user = ZayomDB.getCurrentUser();
+      const authBox = document.getElementById("trainer-auth-box");
+      const workBox = document.getElementById("trainer-workspace");
+
+      if (!user || user.role !== "trainer") {
+        authBox.classList.remove("hidden");
+        workBox.classList.add("hidden");
+        return;
+      }
+
+      authBox.classList.add("hidden");
+      workBox.classList.remove("hidden");
+
+      document.getElementById("tr-welcome").textContent = `Welcome, ${user.name}`;
+      document.getElementById("tr-sub").textContent = `${user.email} • Domain: ${user.domain || "Tech & AI"}`;
+
+      const courses = await ZayomDB.getCourses();
+      document.getElementById("tr-courses-list").innerHTML = courses.map(c => `
+        <div class="p-3.5 rounded-2xl bg-slate-950/70 border border-white/10 flex items-center justify-between">
+          <div>
+            <p class="font-bold text-white">${c.title}</p>
+            <p class="text-slate-400">Trainer: ${c.instructor} • Rating: ★ ${c.rating}</p>
+          </div>
+          <span class="px-2.5 py-1 rounded bg-blue-500/20 text-blue-300 font-bold">${c.duration}</span>
+        </div>
+      `).join("");
+
+      const trainers = await ZayomDB.getTrainers();
+      const match = trainers.find(t => t.email.toLowerCase() === user.email.toLowerCase());
+      document.getElementById("tr-status-card").innerHTML = match
+        ? `<div class="p-4 rounded-2xl bg-slate-950/80 border border-white/10 space-y-2">
+             <p><strong>Status:</strong> <span class="px-2.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">${match.status}</span></p>
+             <p><strong>Domain:</strong> ${match.domain}</p>
+             <p><strong>Experience:</strong> ${match.experience}</p>
+             <p><strong>Bio:</strong> ${match.bio || "Verified Faculty Member"}</p>
+           </div>`
+        : `<p class="text-slate-400">Your faculty profile is active. You can coordinate cohorts directly with ZAYOM Admin.</p>`;
+    }
+
+    loadTrainerView();
+  </script>
+</body>
+</html>

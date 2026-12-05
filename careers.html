@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Career Portal | ZAYOM (zayom.in)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar-mount"></div>
+
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+      <div>
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 text-xs font-bold mb-3">
+          HIRING &amp; LIVE PROJECTS ACTIVE
+        </div>
+        <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-white">ZAYOM Career &amp; Internship Portal</h1>
+        <p class="text-slate-400 text-sm mt-2">Verified internships, fresher MNC referrals, and paid innovation fellowships.</p>
+      </div>
+      <a href="student-dashboard.html" class="px-5 py-2.5 rounded-xl glass-panel text-sm font-semibold text-blue-300 hover:text-white">
+        Track My Applications →
+      </a>
+    </div>
+
+    <div id="jobs-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </main>
+
+  <div id="apply-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+    <div class="glass-panel rounded-3xl max-w-md w-full p-7 border-white/20 space-y-5">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <h3 id="apply-job-title" class="font-display font-bold text-lg text-white">Apply for Role</h3>
+        <button id="close-apply-modal" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+      <form id="apply-form" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1.5">GitHub / Portfolio / LinkedIn URL</label>
+          <input id="applicant-portfolio" type="url" required placeholder="https://github.com/yourusername" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-sm text-white" />
+        </div>
+        <button type="submit" class="w-full btn-primary py-3 rounded-xl text-sm font-bold">Submit Application</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="footer-mount"></div>
+
+  <script type="module">
+    import { renderNavbar, renderFooter, showToast } from "./js/layout.js";
+    import { ZayomDB } from "./js/firebase-config.js";
+
+    await renderNavbar("careers");
+    renderFooter();
+
+    let jobs = [];
+    let activeJob = null;
+
+    async function init() {
+      jobs = await ZayomDB.getJobs();
+      const user = ZayomDB.getCurrentUser();
+      const userApps = user ? await ZayomDB.getApplications(user.email) : [];
+      const appliedIds = new Set(userApps.map(a => a.jobId));
+
+      const list = document.getElementById("jobs-list");
+      list.innerHTML = jobs.map(job => {
+        const isApplied = appliedIds.has(job.id);
+        return `
+          <div class="glass-panel rounded-3xl p-7 flex flex-col justify-between card-hover">
+            <div>
+              <div class="flex items-center justify-between text-xs mb-3">
+                <span class="px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30 font-semibold">${job.type}</span>
+                <span class="text-slate-400">${job.posted}</span>
+              </div>
+              <h2 class="font-display font-bold text-xl text-white mb-1">${job.title}</h2>
+              <p class="text-sm text-blue-300 font-medium mb-4">${job.company}</p>
+
+              <div class="space-y-2 text-xs text-slate-300 mb-5">
+                <p>📍 <span class="text-slate-400">Location:</span> ${job.location}</p>
+                <p>💰 <span class="text-slate-400">Compensation:</span> <strong class="text-white">${job.stipend}</strong></p>
+              </div>
+
+              <div class="flex flex-wrap gap-1.5 mb-6">
+                ${(job.skills || []).map(s => `<span class="px-2.5 py-1 rounded-lg bg-white/5 border border-white/10 text-[11px] text-slate-300">${s}</span>`).join("")}
+              </div>
+            </div>
+
+            <button data-job-id="${job.id}" ${isApplied ? "disabled" : ""} class="apply-trigger w-full py-3 rounded-xl text-sm font-bold ${
+              isApplied ? "bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 cursor-default" : "btn-primary"
+            }">
+              ${isApplied ? "✓ Application Submitted" : "1-Click Apply Now"}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".apply-trigger").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const currentUser = ZayomDB.getCurrentUser();
+          if (!currentUser) {
+            showToast("Please sign in first to apply.", "error");
+            setTimeout(() => { window.location.href = "student-dashboard.html"; }, 1100);
+            return;
+          }
+          activeJob = jobs.find(j => j.id === btn.dataset.jobId);
+          document.getElementById("apply-job-title").textContent = activeJob.title;
+          const modal = document.getElementById("apply-modal");
+          modal.classList.remove("hidden");
+          modal.classList.add("flex");
+        });
+      });
+    }
+
+    document.getElementById("close-apply-modal").addEventListener("click", () => {
+      document.getElementById("apply-modal").classList.add("hidden");
+    });
+
+    document.getElementById("apply-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const user = ZayomDB.getCurrentUser();
+      if (!user || !activeJob) return;
+      const portfolioUrl = document.getElementById("applicant-portfolio").value;
+      await ZayomDB.applyForJob({ user, job: activeJob, portfolioUrl });
+      document.getElementById("apply-modal").classList.add("hidden");
+      showToast("Application submitted to ZAYOM Career Portal!");
+      init();
+    });
+
+    init();
+  </script>
+</body>
+</html>
