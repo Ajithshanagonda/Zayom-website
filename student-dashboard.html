@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Student Dashboard | ZAYOM (zayom.in)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar-mount"></div>
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full space-y-8">
+    <div class="glass-panel rounded-3xl p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <span class="text-xs font-bold tracking-widest text-blue-400 uppercase">Real-Time Student Workspace</span>
+        <h1 id="stu-name" class="font-display font-extrabold text-3xl text-white">Student</h1>
+        <p id="stu-email" class="text-xs text-slate-400"></p>
+      </div>
+      <div class="flex gap-3">
+        <a href="courses.html" class="btn-primary px-4 py-2.5 rounded-xl text-xs font-bold">+ Browse Courses</a>
+        <button id="logout-btn" class="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300">Sign Out</button>
+      </div>
+    </div>
+
+    <div>
+      <h2 class="font-display font-bold text-xl text-white mb-4">My Enrolled Courses</h2>
+      <div id="enrollments-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6"></div>
+    </div>
+  </main>
+  <div id="footer-mount"></div>
+  <script type="module">
+    import { renderNavbar, renderFooter } from "./js/layout.js";
+    import { ZayomDB } from "./js/firebase-config.js";
+
+    let user = null;
+    ZayomDB.onAuthChange((u) => {
+      if (!u) { window.location.href = "login.html"; return; }
+      user = u;
+      renderNavbar("student", u);
+      document.getElementById("stu-name").textContent = `Welcome, ${u.name}`;
+      document.getElementById("stu-email").textContent = u.email;
+    });
+    renderFooter();
+
+    document.getElementById("logout-btn").addEventListener("click", () => ZayomDB.logout());
+
+    ZayomDB.subscribeCollection("enrollments", (list) => {
+      const mine = user ? list.filter(e => e.studentUid === user.uid || e.studentEmail === user.email) : [];
+      const box = document.getElementById("enrollments-grid");
+      if (!mine.length) {
+        box.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-8 text-center text-sm text-slate-400">No active enrollments yet. Visit <a href="courses.html" class="text-amber-400 underline">Courses</a> to enroll.</div>`;
+        return;
+      }
+      box.innerHTML = mine.map(e => `
+        <div class="glass-panel rounded-3xl p-6 space-y-2">
+          <span class="text-xs font-bold text-emerald-400">Enrolled • ${e.enrolledAt || ""}</span>
+          <h3 class="font-display font-bold text-lg text-white">${e.courseTitle}</h3>
+          <p class="text-xs text-slate-400 font-mono">Txn: ${e.txnId}</p>
+        </div>
+      `).join("");
+    });
+  </script>
+</body>
+</html>

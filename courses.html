@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live Courses | ZAYOM (zayom.in)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar-mount"></div>
+
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+      <div>
+        <p class="text-xs font-bold tracking-[0.2em] text-amber-400 uppercase mb-1">100% Real-Time Firestore Data</p>
+        <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-white">ZAYOM Course Catalogue</h1>
+        <p id="coupon-banner" class="text-xs text-slate-400 mt-2">Apply active coupons at checkout.</p>
+      </div>
+      <div class="flex gap-3">
+        <input id="course-search" type="text" placeholder="Search courses..." class="px-4 py-2.5 rounded-xl bg-slate-900 border border-white/15 text-sm text-white" />
+      </div>
+    </div>
+
+    <div id="courses-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+  </main>
+
+  <!-- Checkout Modal -->
+  <div id="checkout-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/85 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-7 border-white/20 space-y-5 my-8">
+      <div class="flex items-center justify-between border-b border-white/10 pb-3">
+        <div>
+          <span class="text-[11px] font-bold text-blue-400 uppercase">ZAYOM Real-Time Checkout</span>
+          <h3 id="modal-title" class="font-display font-bold text-lg text-white">Course</h3>
+        </div>
+        <button id="close-modal" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+      </div>
+
+      <div class="flex gap-2">
+        <input id="coupon-input" type="text" placeholder="Enter Promo Code" class="flex-grow px-3.5 py-2 rounded-xl bg-slate-950 border border-white/15 text-xs text-white uppercase" />
+        <button id="apply-coupon-btn" type="button" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold text-amber-300">Apply</button>
+      </div>
+
+      <div class="p-4 rounded-2xl bg-slate-950/70 border border-white/10 flex items-center justify-between">
+        <span class="text-xs text-slate-400">Payable Total (INR)</span>
+        <span id="modal-price" class="font-display font-extrabold text-2xl text-amber-400">₹0</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 text-xs">
+        <button type="button" data-m="UPI / QR" class="pm-btn py-2.5 rounded-xl border border-blue-500 bg-blue-500/20 font-bold text-white">UPI / QR Upload</button>
+        <button type="button" data-m="Card" class="pm-btn py-2.5 rounded-xl border border-white/15 bg-slate-900 font-semibold text-slate-300">Card Details</button>
+      </div>
+
+      <div id="panel-qr" class="p-4 rounded-2xl bg-slate-950/80 border border-white/10 space-y-3 text-xs">
+        <div class="flex items-center gap-4">
+          <div id="qr-preview" class="w-24 h-24 rounded-xl bg-white p-1 shrink-0 flex items-center justify-center text-slate-900 text-[10px] font-bold text-center">Set QR in Admin</div>
+          <div>
+            <p class="font-bold text-white">UPI ID: <span id="upi-display" class="text-amber-400">—</span></p>
+            <p class="text-slate-400 mt-1">Enter UTR / Reference ID or attach screenshot filename.</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <input id="utr-input" type="text" placeholder="UTR / Ref Number" class="px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-white" />
+          <input id="qr-file" type="file" accept="image/*" class="text-[11px] text-slate-300" />
+        </div>
+      </div>
+
+      <div id="panel-card" class="hidden p-4 rounded-2xl bg-slate-950/80 border border-white/10 space-y-2.5 text-xs">
+        <input id="card-name" type="text" placeholder="Cardholder Name" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-white" />
+        <input id="card-num" type="text" maxlength="19" placeholder="Card Number" class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-white font-mono" />
+        <div class="grid grid-cols-2 gap-2">
+          <input id="card-exp" type="text" placeholder="MM/YY" class="px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-white" />
+          <input id="card-cvv" type="password" placeholder="CVV" class="px-3 py-2 rounded-xl bg-slate-900 border border-white/15 text-white" />
+        </div>
+      </div>
+
+      <button id="pay-submit-btn" class="w-full btn-gold py-3 rounded-xl text-sm font-extrabold uppercase">Confirm Enrollment</button>
+    </div>
+  </div>
+
+  <div id="footer-mount"></div>
+
+  <script type="module">
+    import { renderNavbar, renderFooter, showToast } from "./js/layout.js";
+    import { ZayomDB } from "./js/firebase-config.js";
+
+    let currentUser = null;
+    let courses = [];
+    let coupons = [];
+    let settings = {};
+    let selectedCourse = null;
+    let payMethod = "UPI / QR";
+    let finalPrice = 0;
+    let appliedCode = "";
+
+    ZayomDB.onAuthChange((u) => { currentUser = u; renderNavbar("courses", u); });
+    renderFooter();
+
+    ZayomDB.subscribeSettings((s) => { settings = s; });
+    ZayomDB.subscribeCollection("coupons", (list) => {
+      coupons = list;
+      const hint = list.map(c => `${c.code} (${c.discountPercent}% OFF)`).join(" • ");
+      document.getElementById("coupon-banner").textContent = hint ? `Active Coupons: ${hint}` : "No active coupons right now.";
+    });
+
+    function drawCourses() {
+      const q = document.getElementById("course-search").value.toLowerCase();
+      const filtered = courses.filter(c => (c.title || "").toLowerCase().includes(q));
+      const grid = document.getElementById("courses-grid");
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-sm text-slate-400">No live courses found in Firestore yet. Publish one from <a href="admin-studio.html" class="text-amber-400 underline">Admin Studio</a>.</div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(c => `
+        <div class="glass-panel rounded-3xl p-7 flex flex-col justify-between card-hover">
+          <div>
+            <div class="flex items-center justify-between text-xs mb-3">
+              <span class="px-3 py-1 rounded-full bg-purple-500/15 text-purple-300 font-semibold">${c.category || "Course"}</span>
+              <span class="text-amber-400 font-bold">★ ${c.rating || "5.0"}</span>
+            </div>
+            <h2 class="font-display font-bold text-xl text-white mb-2">${c.title}</h2>
+            <p class="text-xs text-slate-400 mb-3">Trainer: <strong class="text-slate-200">${c.instructor || "ZAYOM"}</strong> • ${c.duration || ""}</p>
+            <p class="text-xs text-slate-300 mb-5">${c.description || ""}</p>
+          </div>
+          <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+            ${c.comingSoon
+              ? `<span class="text-xs font-bold text-amber-400">${c.comingSoonText || "Coming Soon"}</span>`
+              : `<span class="font-display font-extrabold text-2xl text-white">₹${Number(c.price || 0).toLocaleString("en-IN")}</span>
+                 <button data-id="${c.id}" class="enroll-btn btn-primary px-5 py-2.5 rounded-xl text-xs">Enroll Now</button>`
+            }
+          </div>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".enroll-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!currentUser) {
+            showToast("Please sign in first.", "error");
+            setTimeout(() => window.location.href = "login.html", 800);
+            return;
+          }
+          selectedCourse = courses.find(x => x.id === btn.dataset.id);
+          finalPrice = Number(selectedCourse.price || 0);
+          appliedCode = "";
+          document.getElementById("modal-title").textContent = selectedCourse.title;
+          document.getElementById("modal-price").textContent = `₹${finalPrice.toLocaleString("en-IN")}`;
+          document.getElementById("upi-display").textContent = settings.upiId || "Configure in Admin";
+          document.getElementById("qr-preview").innerHTML = settings.paymentQrUrl
+            ? `<img src="${settings.paymentQrUrl}" class="w-full h-full object-contain" />`
+            : "QR not uploaded yet";
+          document.getElementById("checkout-modal").classList.remove("hidden");
+          document.getElementById("checkout-modal").classList.add("flex");
+        });
+      });
+    }
+
+    ZayomDB.subscribeCollection("courses", (list) => { courses = list; drawCourses(); });
+    document.getElementById("course-search").addEventListener("input", drawCourses);
+    document.getElementById("close-modal").addEventListener("click", () => document.getElementById("checkout-modal").classList.add("hidden"));
+
+    document.querySelectorAll(".pm-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        payMethod = btn.dataset.m;
+        const isCard = payMethod === "Card";
+        document.getElementById("panel-card").classList.toggle("hidden", !isCard);
+        document.getElementById("panel-qr").classList.toggle("hidden", isCard);
+      });
+    });
+
+    document.getElementById("apply-coupon-btn").addEventListener("click", () => {
+      const code = document.getElementById("coupon-input").value.trim().toUpperCase();
+      const cp = coupons.find(c => c.code === code);
+      if (!cp) return showToast("Coupon not found.", "error");
+      finalPrice = Math.round(Number(selectedCourse.price) * (1 - Number(cp.discountPercent) / 100));
+      appliedCode = cp.code;
+      document.getElementById("modal-price").textContent = `₹${finalPrice.toLocaleString("en-IN")}`;
+      showToast(`Applied ${cp.code} (${cp.discountPercent}% OFF)`);
+    });
+
+    document.getElementById("pay-submit-btn").addEventListener("click", async () => {
+      try {
+        const meta = payMethod === "Card"
+          ? `Card •••• ${document.getElementById("card-num").value.slice(-4)}`
+          : `UTR: ${document.getElementById("utr-input").value.trim() || "N/A"}`;
+        await ZayomDB.enrollAndPay({
+          user: currentUser,
+          course: selectedCourse,
+          paymentMethod: payMethod,
+          finalAmount: finalPrice,
+          couponUsed: appliedCode,
+          paymentMeta: meta
+        });
+        showToast("Enrollment saved to Firebase!");
+        setTimeout(() => window.location.href = "student-dashboard.html", 800);
+      } catch (err) {
+        showToast(err.message, "error");
+      }
+    });
+  </script>
+</body>
+</html>

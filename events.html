@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Events &amp; Showcase | ZAYOM (zayom.in)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar-mount"></div>
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
+    <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-white mb-2">ZAYOM Events &amp; Innovation Gallery</h1>
+    <p class="text-sm text-slate-400 mb-8">Live events, hackathons, and image showcases updated directly from Admin Studio.</p>
+    <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7"></div>
+  </main>
+  <div id="footer-mount"></div>
+  <script type="module">
+    import { renderNavbar, renderFooter } from "./js/layout.js";
+    import { ZayomDB } from "./js/firebase-config.js";
+    ZayomDB.onAuthChange((u) => renderNavbar("events", u));
+    renderFooter();
+
+    ZayomDB.subscribeCollection("events", (events) => {
+      const grid = document.getElementById("events-grid");
+      if (!events.length) {
+        grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-sm text-slate-400">No events uploaded yet. Add event images &amp; descriptions in <a href="admin-studio.html" class="text-amber-400 underline">Admin Studio</a>.</div>`;
+        return;
+      }
+      grid.innerHTML = events.map(ev => `
+        <div class="glass-panel rounded-3xl overflow-hidden card-hover flex flex-col">
+          ${ev.imageUrl ? `<img src="${ev.imageUrl}" alt="${ev.title}" class="h-52 w-full object-cover" />` : `<div class="h-52 w-full bg-slate-900 flex items-center justify-center text-slate-500 text-xs">No Image</div>`}
+          <div class="p-6 space-y-2 flex-grow">
+            <p class="text-xs font-semibold text-amber-400">${ev.date || ""} • ${ev.location || ""}</p>
+            <h2 class="font-display font-bold text-xl text-white">${ev.title}</h2>
+            <p class="text-xs text-slate-300 leading-relaxed">${ev.description || ""}</p>
+          </div>
+        </div>
+      `).join("");
+    });
+  </script>
+</body>
+</html>

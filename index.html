@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ZAYOM (zayom.in) | LEARN. INNOVATE. EVOLVE.</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-grid-pattern">
+  <div id="navbar-mount"></div>
+
+  <main class="flex-grow">
+    <!-- Hero Section -->
+    <section class="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-16 pb-20">
+      <div class="pointer-events-none absolute -top-10 left-1/4 w-72 h-72 rounded-full bg-blue-600/20 blur-3xl animate-float-slow"></div>
+      <div class="pointer-events-none absolute top-20 right-10 w-80 h-80 rounded-full bg-purple-600/20 blur-3xl animate-float-slow"></div>
+
+      <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+        <div class="lg:col-span-7 space-y-7">
+          <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full aurora-border">
+            <span class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+            <span class="text-xs font-bold tracking-[0.2em] text-amber-300 uppercase">ZAYOM.IN • REAL-TIME EDTECH</span>
+          </div>
+
+          <h1 class="font-display font-extrabold text-4xl sm:text-5xl lg:text-6xl leading-[1.06] tracking-tight text-white">
+            Learn Deep Tech. <span class="brand-gradient-text">Ship Real Systems.</span>
+          </h1>
+
+          <p class="text-slate-300 text-lg leading-relaxed max-w-2xl">
+            A modern, work-from-home learning &amp; career ecosystem with live Firestore pricing, a dedicated <strong class="text-white">DD AI Agent</strong> (Ollama &amp; Vertex AI ready), verified certificates, and direct hiring pipelines.
+          </p>
+
+          <div class="flex flex-wrap items-center gap-4 pt-1">
+            <a href="courses.html" class="btn-primary px-7 py-4 rounded-2xl text-sm font-bold">Explore Live Courses →</a>
+            <a href="ai-assistant.html" class="px-7 py-4 rounded-2xl text-sm font-semibold glass-panel hover:border-amber-400/50 text-amber-300 transition">Talk to DD AI</a>
+          </div>
+        </div>
+
+        <!-- Bento KPI Matrix -->
+        <div class="lg:col-span-5 grid grid-cols-2 gap-4">
+          <a href="courses.html" class="aurora-border rounded-3xl p-6 card-hover flex flex-col justify-between min-h-[150px]">
+            <span class="text-[11px] font-bold tracking-widest text-blue-300 uppercase">Courses</span>
+            <div>
+              <p id="stat-courses" class="font-display font-extrabold text-4xl text-white">0</p>
+              <p class="text-xs text-slate-400 mt-1">Live in Firestore</p>
+            </div>
+          </a>
+          <a href="careers.html" class="glass-panel rounded-3xl p-6 card-hover flex flex-col justify-between min-h-[150px]">
+            <span class="text-[11px] font-bold tracking-widest text-amber-300 uppercase">Careers</span>
+            <div>
+              <p id="stat-jobs" class="font-display font-extrabold text-4xl text-white">0</p>
+              <p class="text-xs text-slate-400 mt-1">Open Roles</p>
+            </div>
+          </a>
+          <a href="events.html" class="glass-panel rounded-3xl p-6 card-hover flex flex-col justify-between min-h-[150px]">
+            <span class="text-[11px] font-bold tracking-widest text-purple-300 uppercase">Events</span>
+            <div>
+              <p id="stat-events" class="font-display font-extrabold text-4xl text-white">0</p>
+              <p class="text-xs text-slate-400 mt-1">Gallery &amp; Summits</p>
+            </div>
+          </a>
+          <a href="reviews.html" class="aurora-border rounded-3xl p-6 card-hover flex flex-col justify-between min-h-[150px]">
+            <span class="text-[11px] font-bold tracking-widest text-emerald-300 uppercase">Ratings</span>
+            <div>
+              <p id="stat-reviews" class="font-display font-extrabold text-4xl text-white">0</p>
+              <p class="text-xs text-slate-400 mt-1">Learner Reviews</p>
+            </div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Courses Showcase -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="flex items-end justify-between mb-8">
+        <div>
+          <p class="text-xs font-bold tracking-[0.2em] text-blue-400 uppercase mb-1">Live Pricing &amp; Cohorts</p>
+          <h2 class="font-display font-extrabold text-3xl text-white">Featured Programs</h2>
+        </div>
+        <a href="courses.html" class="text-sm font-semibold text-amber-300 hover:underline">All Courses →</a>
+      </div>
+      <div id="home-courses-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- Live Events Showcase -->
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+      <div class="flex items-end justify-between mb-8">
+        <div>
+          <p class="text-xs font-bold tracking-[0.2em] text-purple-400 uppercase mb-1">Community &amp; Hackathons</p>
+          <h2 class="font-display font-extrabold text-3xl text-white">Events &amp; Highlights</h2>
+        </div>
+        <a href="events.html" class="text-sm font-semibold text-amber-300 hover:underline">Full Gallery →</a>
+      </div>
+      <div id="home-events-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+    </section>
+  </main>
+
+  <div id="footer-mount"></div>
+
+  <script type="module">
+    import { renderNavbar, renderFooter } from "./js/layout.js";
+    import { ZayomDB } from "./js/firebase-config.js";
+
+    ZayomDB.onAuthChange((user) => renderNavbar("home", user));
+    renderFooter();
+
+    ZayomDB.subscribeCollection("courses", (courses) => {
+      document.getElementById("stat-courses").textContent = courses.length;
+      const grid = document.getElementById("home-courses-grid");
+      if (!courses.length) {
+        grid.innerHTML = `<div class="col-span-full glass-panel rounded-3xl p-10 text-center text-sm text-slate-400">No courses published yet. Add courses inside <a href="admin-studio.html" class="text-amber-300 underline">Admin Studio</a>.</div>`;
+        return;
+      }
+      grid.innerHTML = courses.slice(0, 4).map(c => `
+        <div class="glass-panel rounded-3xl p-6 flex flex-col justify-between card-hover">
+          <div>
+            <div class="flex items-center justify-between text-xs mb-3">
+              <span class="px-3 py-1 rounded-full bg-blue-500/15 text-blue-300 border border-blue-400/20 font-semibold">${c.category || "Cohort"}</span>
+              <span class="text-amber-300 font-bold">★ ${c.rating || "5.0"}</span>
+            </div>
+            <h3 class="font-display font-bold text-lg text-white mb-1.5">${c.title}</h3>
+            <p class="text-xs text-slate-400 mb-5">Mentor: <span class="text-slate-200">${c.instructor || "ZAYOM"}</span> • ${c.duration || ""}</p>
+          </div>
+          <div class="pt-4 border-t border-white/10 flex items-center justify-between">
+            ${c.comingSoon
+              ? `<span class="text-xs font-extrabold text-amber-300 uppercase tracking-wider">Coming Soon</span><a href="courses.html" class="text-xs text-blue-300 hover:underline">Preview →</a>`
+              : `<span class="font-display font-extrabold text-2xl text-white">₹${Number(c.price || 0).toLocaleString("en-IN")}</span><a href="courses.html" class="btn-primary px-4 py-2 rounded-xl text-xs">Enroll →</a>`
+            }
+          </div>
+        </div>
+      `).join("");
+    });
+
+    ZayomDB.subscribeCollection("jobs", (jobs) => { document.getElementById("stat-jobs").textContent = jobs.length; });
+    ZayomDB.subscribeCollection("reviews", (reviews) => { document.getElementById("stat-reviews").textContent = reviews.length; });
+
+    ZayomDB.subscribeCollection("events", (events) => {
+      document.getElementById("stat-events").textContent = events.length;
+      const grid = document.getElementById("home-events-grid");
+      if (!events.length) {
+        grid.innerHTML = `<div class="col-span-full glass-panel rounded-3xl p-10 text-center text-sm text-slate-400">No events uploaded yet. Add banners in <a href="admin-studio.html" class="text-amber-300 underline">Admin Studio</a>.</div>`;
+        return;
+      }
+      grid.innerHTML = events.slice(0, 3).map(ev => `
+        <div class="glass-panel rounded-3xl overflow-hidden card-hover flex flex-col">
+          ${ev.imageUrl ? `<img src="${ev.imageUrl}" alt="${ev.title}" class="h-48 w-full object-cover" />` : `<div class="h-48 w-full bg-slate-900 flex items-center justify-center text-slate-500 text-xs">Event Banner</div>`}
+          <div class="p-6 space-y-2">
+            <p class="text-xs text-amber-300 font-semibold">${ev.date || ""} • ${ev.location || ""}</p>
+            <h3 class="font-display font-bold text-lg text-white">${ev.title}</h3>
+            <p class="text-xs text-slate-300 line-clamp-2">${ev.description || ""}</p>
+          </div>
+        </div>
+      `).join("");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Support Tickets | ZAYOM (zayom.in)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar-mount"></div>
+  <main class="flex-grow max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-5 glass-panel rounded-3xl p-7">
+        <h1 class="font-display font-extrabold text-2xl text-white mb-2">Raise a Support Ticket</h1>
+        <p class="text-xs text-slate-400 mb-5">Submitted directly to Firebase Firestore for Admin review.</p>
+        <form id="ticket-form" class="space-y-3 text-xs">
+          <input id="t-name" type="text" required placeholder="Full Name" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+          <input id="t-email" type="email" required placeholder="Your Email" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+          <select id="t-cat" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white">
+            <option>Course &amp; Enrollment</option><option>Payment / QR Verification</option><option>Certificate / Quiz</option><option>General Help</option>
+          </select>
+          <input id="t-sub" type="text" required placeholder="Subject" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+          <textarea id="t-msg" rows="3" required placeholder="Describe your issue..." class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white"></textarea>
+          <button type="submit" class="w-full btn-gold py-3 rounded-xl font-bold uppercase">Submit Ticket</button>
+        </form>
+      </div>
+      <div class="lg:col-span-7 glass-panel rounded-3xl p-7 space-y-4">
+        <div class="flex justify-between items-center">
+          <h2 class="font-display font-bold text-xl text-white">My Tickets (Real-Time)</h2>
+          <input id="lookup-email" type="email" placeholder="Filter by email" class="px-3 py-1.5 rounded-xl bg-slate-950 border border-white/15 text-xs text-white" />
+        </div>
+        <div id="tickets-list" class="space-y-3 text-xs"></div>
+      </div>
+    </div>
+  </main>
+  <div id="footer-mount"></div>
+  <script type="module">
+    import { renderNavbar, renderFooter, showToast } from "./js/layout.js";
+    import { ZayomDB } from "./js/firebase-config.js";
+
+    let allTickets = [];
+    ZayomDB.onAuthChange((u) => {
+      renderNavbar("support", u);
+      if (u) {
+        document.getElementById("t-name").value = u.name || "";
+        document.getElementById("t-email").value = u.email || "";
+        document.getElementById("lookup-email").value = u.email || "";
+        draw();
+      }
+    });
+    renderFooter();
+
+    function draw() {
+      const f = document.getElementById("lookup-email").value.trim().toLowerCase();
+      const rows = f ? allTickets.filter(t => (t.email || "").toLowerCase() === f) : allTickets;
+      const box = document.getElementById("tickets-list");
+      if (!rows.length) {
+        box.innerHTML = `<p class="text-slate-400">No tickets found.</p>`;
+        return;
+      }
+      box.innerHTML = rows.map(t => `
+        <div class="p-4 rounded-2xl bg-slate-950/70 border border-white/10 space-y-1.5">
+          <div class="flex justify-between"><span class="font-mono font-bold text-amber-400">${t.id}</span><span class="px-2 py-0.5 rounded bg-blue-500/20 text-blue-300 font-bold">${t.status}</span></div>
+          <p class="font-semibold text-white">${t.subject}</p>
+          <p class="text-slate-400">${t.message}</p>
+          ${t.adminReply ? `<p class="text-emerald-300 border-t border-white/5 pt-1"><strong>Admin Reply:</strong> ${t.adminReply}</p>` : ""}
+        </div>
+      `).join("");
+    }
+
+    ZayomDB.subscribeCollection("tickets", (list) => { allTickets = list; draw(); });
+    document.getElementById("lookup-email").addEventListener("input", draw);
+
+    document.getElementById("ticket-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const id = await ZayomDB.raiseTicket({
+        name: document.getElementById("t-name").value,
+        email: document.getElementById("t-email").value,
+        category: document.getElementById("t-cat").value,
+        subject: document.getElementById("t-sub").value,
+        message: document.getElementById("t-msg").value
+      });
+      e.target.reset();
+      showToast(`Ticket ${id} created!`);
+    });
+  </script>
+</body>
+</html>

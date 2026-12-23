@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Portal Login | ZAYOM (zayom.in)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar-mount"></div>
+  <main class="flex-grow flex items-center justify-center px-4 py-14">
+    <div class="max-w-md w-full glass-panel rounded-3xl p-8 space-y-5">
+      <div class="text-center">
+        <span class="text-xs font-bold tracking-[0.2em] text-amber-400 uppercase">ZAYOM.IN • FIREBASE AUTH</span>
+        <h1 class="font-display font-extrabold text-2xl text-white mt-1">Unified Portal Sign In</h1>
+        <p class="text-xs text-slate-400 mt-1">Routes you automatically to Student Dashboard or Admin Studio.</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-950 text-xs">
+        <button id="r-stu" class="py-2 rounded-lg font-bold bg-blue-600 text-white">Student</button>
+        <button id="r-adm" class="py-2 rounded-lg font-semibold text-slate-400">Admin</button>
+      </div>
+
+      <button id="g-btn" class="w-full py-3 rounded-xl bg-white text-slate-900 font-bold text-sm hover:bg-slate-100">Continue with Google</button>
+
+      <div class="flex gap-2 p-1 rounded-xl bg-slate-950 text-xs">
+        <button id="m-login" class="flex-1 py-1.5 rounded-lg font-bold bg-blue-600/30 text-blue-300">Login</button>
+        <button id="m-reg" class="flex-1 py-1.5 rounded-lg font-semibold text-slate-400">New Account</button>
+      </div>
+
+      <form id="auth-form" class="space-y-3 text-xs">
+        <input id="a-name" type="text" placeholder="Full Name" class="hidden w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="a-email" type="email" required placeholder="Email Address" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="a-pass" type="password" required minlength="6" placeholder="Password" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <button type="submit" id="a-sub" class="w-full btn-primary py-3 rounded-xl text-sm font-bold">Sign In</button>
+      </form>
+    </div>
+  </main>
+  <div id="footer-mount"></div>
+  <script type="module">
+    import { renderNavbar, renderFooter, showToast } from "./js/layout.js";
+    import { ZayomDB } from "./js/firebase-config.js";
+
+    ZayomDB.onAuthChange((u) => {
+      renderNavbar("login", u);
+      if (u) {
+        window.location.href = u.role === "admin" ? "admin-studio.html" : u.role === "trainer" ? "trainer-portal.html" : "student-dashboard.html";
+      }
+    });
+    renderFooter();
+
+    let role = "student";
+    let isReg = false;
+
+    document.getElementById("r-stu").addEventListener("click", () => {
+      role = "student";
+      document.getElementById("r-stu").className = "py-2 rounded-lg font-bold bg-blue-600 text-white";
+      document.getElementById("r-adm").className = "py-2 rounded-lg font-semibold text-slate-400";
+    });
+    document.getElementById("r-adm").addEventListener("click", () => {
+      role = "admin";
+      document.getElementById("r-adm").className = "py-2 rounded-lg font-bold bg-amber-500 text-slate-950";
+      document.getElementById("r-stu").className = "py-2 rounded-lg font-semibold text-slate-400";
+    });
+    document.getElementById("m-login").addEventListener("click", () => { isReg = false; document.getElementById("a-name").classList.add("hidden"); document.getElementById("a-sub").textContent = "Sign In"; });
+    document.getElementById("m-reg").addEventListener("click", () => { isReg = true; document.getElementById("a-name").classList.remove("hidden"); document.getElementById("a-sub").textContent = "Create Account"; });
+
+    document.getElementById("g-btn").addEventListener("click", async () => {
+      try {
+        const u = await ZayomDB.loginWithGoogle(role);
+        window.location.href = u.role === "admin" ? "admin-studio.html" : "student-dashboard.html";
+      } catch (err) { showToast(err.message, "error"); }
+    });
+
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      try {
+        const email = document.getElementById("a-email").value.trim();
+        const pass = document.getElementById("a-pass").value;
+        let u;
+        if (isReg) {
+          u = await ZayomDB.registerAccount({ name: document.getElementById("a-name").value.trim() || email.split("@")[0], email, password: pass, role });
+        } else {
+          u = await ZayomDB.loginAccount(email, pass);
+        }
+        window.location.href = u.role === "admin" ? "admin-studio.html" : "student-dashboard.html";
+      } catch (err) { showToast(err.message, "error"); }
+    });
+  </script>
+</body>
+</html>

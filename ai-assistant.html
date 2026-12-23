@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DD AI Agent (Ollama / Vertex AI) | ZAYOM</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar-mount"></div>
+  <main class="flex-grow max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 w-full flex flex-col">
+    <div class="glass-panel rounded-3xl overflow-hidden flex flex-col h-[72vh] border-blue-500/30">
+      <div class="p-5 bg-slate-950/90 border-b border-white/10 flex items-center justify-between">
+        <div>
+          <h1 id="ai-name" class="font-display font-extrabold text-xl text-white">DD AI Agent</h1>
+          <p id="ai-meta" class="text-xs text-emerald-400">Connecting to live settings...</p>
+        </div>
+        <a href="support.html" class="px-4 py-2 rounded-xl bg-white/10 text-xs font-bold text-amber-300 hover:bg-white/15">Raise Support Ticket</a>
+      </div>
+
+      <div id="chat-feed" class="flex-grow p-5 overflow-y-auto space-y-4 text-sm"></div>
+
+      <form id="chat-form" class="p-4 border-t border-white/10 bg-slate-950/90 flex gap-3">
+        <input id="chat-input" type="text" required placeholder="Ask DD anything about AI, Python, courses, or zayom.in..." class="flex-grow px-4 py-3 rounded-xl bg-slate-900 border border-white/15 text-sm text-white focus:outline-none focus:border-blue-500" />
+        <button type="submit" class="btn-primary px-6 py-3 rounded-xl text-sm font-bold">Send ➤</button>
+      </form>
+    </div>
+  </main>
+  <div id="footer-mount"></div>
+  <script type="module">
+    import { renderNavbar, renderFooter } from "./js/layout.js";
+    import { ZayomDB } from "./js/firebase-config.js";
+
+    let settings = {};
+    ZayomDB.onAuthChange((u) => renderNavbar("ai", u));
+    renderFooter();
+
+    ZayomDB.subscribeSettings((s) => {
+      settings = s;
+      document.getElementById("ai-name").textContent = `${s.botName || "DD"} — ${s.botSubtitle || "AI Agent"}`;
+      document.getElementById("ai-meta").textContent = `Provider: ${(s.botProvider || "ollama").toUpperCase()} • Model: ${s.botModel || "llama3.2"} • Endpoint: ${s.botEndpoint || "http://127.0.0.1:8000/chat"}`;
+      const feed = document.getElementById("chat-feed");
+      if (!feed.children.length) {
+        feed.innerHTML = `<div class="p-4 rounded-2xl bg-slate-900/90 border border-white/10 text-slate-200">${s.botWelcome}</div>`;
+      }
+    });
+
+    document.getElementById("chat-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const input = document.getElementById("chat-input");
+      const feed = document.getElementById("chat-feed");
+      const msg = input.value.trim();
+      if (!msg) return;
+
+      feed.innerHTML += `<div class="p-3.5 rounded-2xl bg-blue-600/25 border border-blue-500/30 text-white ml-10">${msg}</div>`;
+      input.value = "";
+      feed.scrollTop = feed.scrollHeight;
+
+      const loadingId = "ld-" + Date.now();
+      feed.innerHTML += `<div id="${loadingId}" class="p-3.5 rounded-2xl bg-slate-900/90 border border-white/10 text-slate-400 mr-10">Thinking via ${settings.botProvider}...</div>`;
+      feed.scrollTop = feed.scrollHeight;
+
+      try {
+        const reply = await ZayomDB.askAIAgent(msg, settings);
+        document.getElementById(loadingId).outerHTML = `<div class="p-4 rounded-2xl bg-slate-900/90 border border-white/10 text-slate-200 mr-10 whitespace-pre-wrap"><strong class="text-amber-400">${settings.botName || "DD"}:</strong> ${reply}</div>`;
+      } catch (err) {
+        document.getElementById(loadingId).outerHTML = `<div class="p-4 rounded-2xl bg-rose-950/70 border border-rose-500/40 text-rose-200 mr-10 text-xs"><strong>Connection Note:</strong> ${err.message}<br/>Run <code>python ollama_agent.py</code> locally to connect Ollama now.</div>`;
+      }
+      feed.scrollTop = feed.scrollHeight;
+    });
+  </script>
+</body>
+</html>

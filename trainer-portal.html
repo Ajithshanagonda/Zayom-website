@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trainer Portal | ZAYOM (zayom.in)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar-mount"></div>
+  <main class="flex-grow max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
+    <div class="glass-panel rounded-3xl p-8 space-y-5">
+      <h1 class="font-display font-extrabold text-3xl text-white">Trainer Login &amp; Onboarding</h1>
+      <p class="text-xs text-slate-400">Register your trainer profile directly into Firebase Firestore for Admin Studio review.</p>
+      <form id="tr-form" class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
+        <input id="t-name" type="text" required placeholder="Full Name" class="px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="t-email" type="email" required placeholder="Email" class="px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="t-phone" type="tel" placeholder="Phone Number" class="px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="t-domain" type="text" required placeholder="Expertise Domain" class="px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="t-exp" type="text" required placeholder="Experience (e.g. 4 Years)" class="px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="t-link" type="url" placeholder="LinkedIn / GitHub URL" class="px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <textarea id="t-bio" rows="3" placeholder="Bio & proposed syllabus..." class="sm:col-span-2 px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white"></textarea>
+        <button type="submit" class="sm:col-span-2 btn-primary py-3 rounded-xl font-bold uppercase">Submit Trainer Profile to Firestore</button>
+      </form>
+    </div>
+  </main>
+  <div id="footer-mount"></div>
+  <script type="module">
+    import { renderNavbar, renderFooter, showToast } from "./js/layout.js";
+    import { ZayomDB } from "./js/firebase-config.js";
+
+    ZayomDB.onAuthChange((u) => renderNavbar("trainer", u));
+    renderFooter();
+
+    document.getElementById("tr-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await ZayomDB.submitTrainerProfile({
+        name: document.getElementById("t-name").value.trim(),
+        email: document.getElementById("t-email").value.trim(),
+        phone: document.getElementById("t-phone").value.trim(),
+        domain: document.getElementById("t-domain").value.trim(),
+        experience: document.getElementById("t-exp").value.trim(),
+        profileUrl: document.getElementById("t-link").value.trim(),
+        bio: document.getElementById("t-bio").value.trim()
+      });
+      e.target.reset();
+      showToast("Trainer profile saved live to Firestore!");
+    });
+  </script>
+</body>
+</html>

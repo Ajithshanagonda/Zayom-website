@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Career Portal | ZAYOM (zayom.in)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar-mount"></div>
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
+    <h1 class="font-display font-extrabold text-3xl sm:text-4xl text-white mb-2">Career &amp; Internship Portal</h1>
+    <p class="text-sm text-slate-400 mb-8">Real-time openings synced from Firestore.</p>
+    <div id="jobs-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+  </main>
+  <div id="footer-mount"></div>
+  <script type="module">
+    import { renderNavbar, renderFooter, showToast } from "./js/layout.js";
+    import { ZayomDB } from "./js/firebase-config.js";
+    let currentUser = null;
+    ZayomDB.onAuthChange((u) => { currentUser = u; renderNavbar("careers", u); });
+    renderFooter();
+
+    ZayomDB.subscribeCollection("jobs", (jobs) => {
+      const grid = document.getElementById("jobs-grid");
+      if (!jobs.length) {
+        grid.innerHTML = `<div class="col-span-full glass-panel rounded-2xl p-10 text-center text-sm text-slate-400">No job openings posted yet. Add roles in <a href="admin-studio.html" class="text-amber-400 underline">Admin Studio</a>.</div>`;
+        return;
+      }
+      grid.innerHTML = jobs.map(j => `
+        <div class="glass-panel rounded-3xl p-6 flex flex-col justify-between card-hover">
+          <div>
+            <span class="px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-300 text-xs font-semibold">${j.type || "Opportunity"}</span>
+            <h2 class="font-display font-bold text-xl text-white mt-3">${j.title}</h2>
+            <p class="text-xs text-blue-300 mb-3">${j.company || ""} • ${j.location || "Remote"}</p>
+            <p class="text-xs text-white font-semibold mb-4">${j.stipend || ""}</p>
+          </div>
+          <button data-id="${j.id}" class="apply-btn btn-primary w-full py-2.5 rounded-xl text-xs font-bold">Apply Now</button>
+        </div>
+      `).join("");
+
+      document.querySelectorAll(".apply-btn").forEach(btn => {
+        btn.addEventListener("click", async () => {
+          if (!currentUser) {
+            showToast("Please sign in first.", "error");
+            return setTimeout(() => window.location.href = "login.html", 800);
+          }
+          const job = jobs.find(x => x.id === btn.dataset.id);
+          const url = prompt("Enter your GitHub / LinkedIn / Portfolio URL:", "https://github.com/");
+          if (!url) return;
+          await ZayomDB.applyForJob({ user: currentUser, job, portfolioUrl: url });
+          showToast("Application submitted to Firestore!");
+        });
+      });
+    });
+  </script>
+</body>
+</html>

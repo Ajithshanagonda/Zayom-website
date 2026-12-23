@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ratings &amp; Reviews | ZAYOM (zayom.in)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar-mount"></div>
+  <main class="flex-grow max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+      <div class="lg:col-span-5 glass-panel rounded-3xl p-8">
+        <h1 class="font-display font-extrabold text-2xl text-white mb-2">Rate &amp; Review ZAYOM</h1>
+        <p class="text-xs text-slate-400 mb-6">Your feedback syncs live to Firestore.</p>
+        <form id="review-form" class="space-y-4 text-xs">
+          <div id="stars" class="flex gap-2 text-3xl cursor-pointer">
+            <span data-v="1" class="st text-amber-400">★</span><span data-v="2" class="st text-amber-400">★</span>
+            <span data-v="3" class="st text-amber-400">★</span><span data-v="4" class="st text-amber-400">★</span>
+            <span data-v="5" class="st text-amber-400">★</span>
+          </div>
+          <input type="hidden" id="rev-rating" value="5" />
+          <input id="rev-name" type="text" required placeholder="Your Name" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white" />
+          <select id="rev-role" class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white">
+            <option>Student Learner</option><option>Trainer / Mentor</option><option>Hiring Partner</option>
+          </select>
+          <textarea id="rev-comment" rows="3" required placeholder="Share your experience..." class="w-full px-4 py-2.5 rounded-xl bg-slate-950 border border-white/15 text-white"></textarea>
+          <button type="submit" class="w-full btn-primary py-3 rounded-xl font-bold">Submit Review</button>
+        </form>
+      </div>
+      <div class="lg:col-span-7 space-y-4" id="reviews-list"></div>
+    </div>
+  </main>
+  <div id="footer-mount"></div>
+  <script type="module">
+    import { renderNavbar, renderFooter, showToast } from "./js/layout.js";
+    import { ZayomDB } from "./js/firebase-config.js";
+    ZayomDB.onAuthChange((u) => renderNavbar("reviews", u));
+    renderFooter();
+
+    document.querySelectorAll(".st").forEach(el => {
+      el.addEventListener("click", () => {
+        const v = Number(el.dataset.v);
+        document.getElementById("rev-rating").value = v;
+        document.querySelectorAll(".st").forEach(x => {
+          x.classList.toggle("text-amber-400", Number(x.dataset.v) <= v);
+          x.classList.toggle("text-slate-600", Number(x.dataset.v) > v);
+        });
+      });
+    });
+
+    document.getElementById("review-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await ZayomDB.submitReview({
+        name: document.getElementById("rev-name").value,
+        role: document.getElementById("rev-role").value,
+        rating: document.getElementById("rev-rating").value,
+        comment: document.getElementById("rev-comment").value
+      });
+      e.target.reset();
+      showToast("Review submitted to Firestore!");
+    });
+
+    ZayomDB.subscribeCollection("reviews", (list) => {
+      const box = document.getElementById("reviews-list");
+      if (!list.length) {
+        box.innerHTML = `<div class="glass-panel rounded-2xl p-8 text-center text-sm text-slate-400">No reviews yet. Be the first to review ZAYOM!</div>`;
+        return;
+      }
+      box.innerHTML = list.map(r => `
+        <div class="glass-panel rounded-2xl p-5 space-y-1.5">
+          <div class="flex justify-between"><strong class="text-white text-sm">${r.name} <span class="text-xs text-slate-400 font-normal">• ${r.role}</span></strong><span class="text-amber-400 font-bold">${"★".repeat(r.rating || 5)}</span></div>
+          <p class="text-xs text-slate-300">${r.comment}</p>
+        </div>
+      `).join("");
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Studio | ZAYOM (zayom.in)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col">
+  <div id="navbar-mount"></div>
+  <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 w-full space-y-10">
+    <div class="glass-panel rounded-3xl p-7 flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-amber-500/30">
+      <div>
+        <span class="text-xs font-bold tracking-widest text-amber-400 uppercase">ZAYOM.IN Real-Time Admin CMS</span>
+        <h1 class="font-display font-extrabold text-3xl text-white">Admin Studio</h1>
+        <p class="text-xs text-slate-400 mt-1">All updates write directly to Firebase Firestore and reflect immediately across all pages.</p>
+      </div>
+      <button id="logout-btn" class="px-4 py-2.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300">Sign Out</button>
+    </div>
+
+    <!-- Settings: Flash News, Payment QR & DD AI Bot (Ollama / Vertex AI) -->
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div class="glass-panel rounded-3xl p-6 space-y-3">
+        <h2 class="font-display font-bold text-lg text-white">Flash News &amp; Payment QR</h2>
+        <form id="set-form" class="space-y-3 text-xs">
+          <textarea id="s-flash" rows="2" placeholder="Flash news scrolling banner..." class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white"></textarea>
+          <input id="s-upi" type="text" placeholder="Merchant UPI ID (e.g. zayom@upi)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+          <input id="s-qr" type="text" placeholder="Payment QR Image URL" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+          <button type="submit" class="btn-primary w-full py-2.5 rounded-xl font-bold uppercase">Save Settings</button>
+        </form>
+      </div>
+
+      <div class="glass-panel rounded-3xl p-6 space-y-3">
+        <h2 class="font-display font-bold text-lg text-white">DD AI Agent Config (Ollama / Vertex AI)</h2>
+        <form id="bot-form" class="space-y-3 text-xs">
+          <div class="grid grid-cols-2 gap-2">
+            <input id="b-name" type="text" placeholder="Bot Name (DD)" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+            <select id="b-provider" class="px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white">
+              <option value="ollama">Ollama Local (ollama_agent.py)</option>
+              <option value="vertex-ai">Google Vertex AI</option>
+            </select>
+          </div>
+          <input id="b-endpoint" type="text" placeholder="http://127.0.0.1:8000/chat" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+          <input id="b-model" type="text" placeholder="llama3.2" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+          <input id="b-logo" type="text" placeholder="Logo Image URL (optional)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+          <button type="submit" class="btn-gold w-full py-2.5 rounded-xl font-bold uppercase">Save AI Agent Settings</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Publish Course / Event / Job / Coupon -->
+    <div class="grid grid-cols-1 lg:grid-cols-4 gap-5 text-xs">
+      <form id="c-form" class="glass-panel rounded-3xl p-5 space-y-2.5">
+        <h3 class="font-display font-bold text-sm text-white">+ Add Course</h3>
+        <input id="c-title" required placeholder="Title" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="c-cat" placeholder="Category" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="c-price" type="number" required placeholder="Price INR" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="c-inst" placeholder="Trainer Name" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="c-dur" placeholder="Duration (e.g. 6 Weeks)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <label class="flex items-center gap-2 text-slate-300"><input id="c-cs" type="checkbox" /> Coming Soon</label>
+        <button class="w-full btn-primary py-2 rounded-xl font-bold">Add Course</button>
+      </form>
+
+      <form id="e-form" class="glass-panel rounded-3xl p-5 space-y-2.5">
+        <h3 class="font-display font-bold text-sm text-white">+ Add Event</h3>
+        <input id="e-title" required placeholder="Event Title" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="e-date" placeholder="Date & Time" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="e-loc" placeholder="Location" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="e-img" placeholder="Image URL" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <textarea id="e-desc" rows="2" placeholder="Description" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white"></textarea>
+        <button class="w-full bg-purple-600 py-2 rounded-xl font-bold text-white">Add Event</button>
+      </form>
+
+      <form id="j-form" class="glass-panel rounded-3xl p-5 space-y-2.5">
+        <h3 class="font-display font-bold text-sm text-white">+ Add Job</h3>
+        <input id="j-title" required placeholder="Role Title" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="j-comp" placeholder="Company" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="j-loc" placeholder="Location" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="j-type" placeholder="Internship / Full-Time" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="j-stipend" placeholder="Stipend / CTC" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <button class="w-full btn-gold py-2 rounded-xl font-bold">Add Job</button>
+      </form>
+
+      <form id="cp-form" class="glass-panel rounded-3xl p-5 space-y-2.5">
+        <h3 class="font-display font-bold text-sm text-white">+ Add Coupon</h3>
+        <input id="cp-code" required placeholder="Code (e.g. ZAYOM20)" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white uppercase" />
+        <input id="cp-pct" type="number" required placeholder="% Off" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <input id="cp-label" placeholder="Label" class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-white/15 text-white" />
+        <button class="w-full bg-emerald-600 py-2 rounded-xl font-bold text-white">Save Coupon</button>
+      </form>
+    </div>
+
+    <!-- Live Collections Overview -->
+    <div class="glass-panel rounded-3xl p-6 space-y-4">
+      <h2 class="font-display font-bold text-lg text-white">Live Courses</h2>
+      <div id="list-courses" class="overflow-x-auto text-xs"></div>
+    </div>
+
+    <div class="glass-panel rounded-3xl p-6 space-y-4">
+      <h2 class="font-display font-bold text-lg text-white">Live Tickets &amp; Replies</h2>
+      <div id="list-tickets" class="overflow-x-auto text-xs"></div>
+    </div>
+
+    <div class="glass-panel rounded-3xl p-6 space-y-4">
+      <h2 class="font-display font-bold text-lg text-white">Live Trainers</h2>
+      <div id="list-trainers" class="overflow-x-auto text-xs"></div>
+    </div>
+  </main>
+  <div id="footer-mount"></div>
+  <script type="module">
+    import { renderNavbar, renderFooter, showToast } from "./js/layout.js";
+    import { ZayomDB } from "./js/firebase-config.js";
+
+    ZayomDB.onAuthChange((u) => { renderNavbar("admin", u); });
+    renderFooter();
+    document.getElementById("logout-btn").addEventListener("click", () => ZayomDB.logout());
+
+    ZayomDB.subscribeSettings((s) => {
+      document.getElementById("s-flash").value = s.flashNews || "";
+      document.getElementById("s-upi").value = s.upiId || "";
+      document.getElementById("s-qr").value = s.paymentQrUrl || "";
+      document.getElementById("b-name").value = s.botName || "DD";
+      document.getElementById("b-provider").value = s.botProvider || "ollama";
+      document.getElementById("b-endpoint").value = s.botEndpoint || "http://127.0.0.1:8000/chat";
+      document.getElementById("b-model").value = s.botModel || "llama3.2";
+      document.getElementById("b-logo").value = s.botLogoUrl || "";
+    });
+
+    document.getElementById("set-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await ZayomDB.saveSettings({
+        flashNews: document.getElementById("s-flash").value.trim(),
+        upiId: document.getElementById("s-upi").value.trim(),
+        paymentQrUrl: document.getElementById("s-qr").value.trim()
+      });
+      showToast("Settings saved to Firestore!");
+    });
+
+    document.getElementById("bot-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await ZayomDB.saveSettings({
+        botName: document.getElementById("b-name").value.trim(),
+        botProvider: document.getElementById("b-provider").value,
+        botEndpoint: document.getElementById("b-endpoint").value.trim(),
+        botModel: document.getElementById("b-model").value.trim(),
+        botLogoUrl: document.getElementById("b-logo").value.trim()
+      });
+      showToast("DD AI Agent settings updated!");
+    });
+
+    document.getElementById("c-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await ZayomDB.addCourse({
+        title: document.getElementById("c-title").value.trim(),
+        category: document.getElementById("c-cat").value.trim(),
+        price: Number(document.getElementById("c-price").value),
+        instructor: document.getElementById("c-inst").value.trim(),
+        duration: document.getElementById("c-dur").value.trim(),
+        comingSoon: document.getElementById("c-cs").checked
+      });
+      e.target.reset();
+      showToast("Course added live!");
+    });
+
+    document.getElementById("e-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await ZayomDB.addEvent({
+        title: document.getElementById("e-title").value.trim(),
+        date: document.getElementById("e-date").value.trim(),
+        location: document.getElementById("e-loc").value.trim(),
+        imageUrl: document.getElementById("e-img").value.trim(),
+        description: document.getElementById("e-desc").value.trim()
+      });
+      e.target.reset();
+      showToast("Event added live!");
+    });
+
+    document.getElementById("j-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await ZayomDB.addJob({
+        title: document.getElementById("j-title").value.trim(),
+        company: document.getElementById("j-comp").value.trim(),
+        location: document.getElementById("j-loc").value.trim(),
+        type: document.getElementById("j-type").value.trim(),
+        stipend: document.getElementById("j-stipend").value.trim()
+      });
+      e.target.reset();
+      showToast("Job posted live!");
+    });
+
+    document.getElementById("cp-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      await ZayomDB.saveCoupon({
+        code: document.getElementById("cp-code").value,
+        discountPercent: document.getElementById("cp-pct").value,
+        label: document.getElementById("cp-label").value
+      });
+      e.target.reset();
+      showToast("Coupon saved live!");
+    });
+
+    ZayomDB.subscribeCollection("courses", (items) => {
+      document.getElementById("list-courses").innerHTML = !items.length ? `<p class="text-slate-400">No courses yet.</p>` :
+        items.map(c => `<div class="flex items-center justify-between py-2 border-b border-white/5"><span class="text-white font-semibold">${c.title} — ₹${c.price} (${c.instructor})</span><button data-id="${c.id}" class="dc text-rose-400 hover:underline">Delete</button></div>`).join("");
+      document.querySelectorAll(".dc").forEach(b => b.addEventListener("click", () => ZayomDB.deleteCourse(b.dataset.id)));
+    });
+
+    ZayomDB.subscribeCollection("tickets", (items) => {
+      document.getElementById("list-tickets").innerHTML = !items.length ? `<p class="text-slate-400">No tickets yet.</p>` :
+        items.map(t => `<div class="py-2 border-b border-white/5 flex flex-wrap gap-2 items-center justify-between"><span class="text-white"><strong>${t.id}</strong>: ${t.subject} (${t.email})</span><button data-id="${t.id}" class="rt px-3 py-1 rounded bg-emerald-500/20 text-emerald-300">Resolve</button></div>`).join("");
+      document.querySelectorAll(".rt").forEach(b => b.addEventListener("click", () => {
+        const rep = prompt("Enter admin reply:");
+        ZayomDB.updateTicket(b.dataset.id, { status: "Resolved", adminReply: rep || "Resolved." });
+      }));
+    });
+
+    ZayomDB.subscribeCollection("trainers", (items) => {
+      document.getElementById("list-trainers").innerHTML = !items.length ? `<p class="text-slate-400">No trainer applications yet.</p>` :
+        items.map(t => `<div class="py-2 border-b border-white/5 flex items-center justify-between"><span class="text-white"><strong>${t.name}</strong> • ${t.domain} (${t.status})</span><button data-id="${t.id}" class="at px-3 py-1 rounded bg-purple-500/20 text-purple-300">Approve</button></div>`).join("");
+      document.querySelectorAll(".at").forEach(b => b.addEventListener("click", () => ZayomDB.updateTrainerStatus(b.dataset.id, "Approved")));
+    });
+  </script>
+</body>
+</html>
